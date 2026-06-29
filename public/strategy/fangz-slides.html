@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芳茲生技｜策略分析簡報</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1e3a5f;
+    --blue: #2d5a8e;
+    --cyan: #00b4d8;
+    --cyan-dark: #0077b6;
+    --green: #2d9648;
+    --amber: #e76f00;
+    --red: #c0392b;
+    --slide-w: 1280px;
+    --slide-h: 720px;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    background: #1a1a2e;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .slide {
+    width: var(--slide-w);
+    height: var(--slide-h);
+    background: white;
+    margin: 0 auto 24px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  /* ── Common slide elements ── */
+  .slide-number {
+    position: absolute;
+    bottom: 18px;
+    right: 28px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+  }
+  .slide-number.dark { color: rgba(30,58,95,0.35); }
+
+  .corner-logo {
+    position: absolute;
+    bottom: 16px;
+    left: 28px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .corner-logo.dark { color: rgba(30,58,95,0.3); }
+
+  /* ════════════════════════════════
+     SLIDE 1 — COVER
+  ════════════════════════════════ */
+  .s1 {
+    background: linear-gradient(135deg, #0f2744 0%, #1e3a5f 40%, #0077b6 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+  }
+  .s1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 30%, rgba(0,180,216,0.18) 0%, transparent 60%);
+  }
+  .s1-kicker {
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .s1-title {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1.1;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .s1-title span { color: var(--cyan); }
+  .s1-sub {
+    font-size: 20px;
+    opacity: 0.75;
+    margin-bottom: 40px;
+    position: relative;
+  }
+  .s1-tags {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+  }
+  .s1-tag {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+  }
+  .s1-date {
+    position: absolute;
+    top: 28px;
+    right: 36px;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+  .s1-line {
+    width: 80px;
+    height: 4px;
+    background: var(--cyan);
+    border-radius: 2px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+
+  /* ════════════════════════════════
+     SLIDE HEADER (reusable)
+  ════════════════════════════════ */
+  .slide-header {
+    background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%);
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .slide-header .icon { font-size: 28px; }
+  .slide-header .title { font-size: 26px; font-weight: 900; letter-spacing: -0.3px; }
+  .slide-header .subtitle { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+
+  .slide-body { padding: 28px 40px; height: calc(var(--slide-h) - 82px); overflow: hidden; }
+
+  /* ════════════════════════════════
+     LAYOUT HELPERS
+  ════════════════════════════════ */
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 100%; }
+  .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; height: 100%; }
+  .cols-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; height: 100%; }
+
+  .card {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 18px 20px;
+    border: 1px solid #e2e8f0;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  ul.pts { list-style: none; padding: 0; }
+  ul.pts li {
+    font-size: 14px;
+    padding: 5px 0 5px 16px;
+    position: relative;
+    line-height: 1.5;
+    color: #2d3748;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  ul.pts li:last-child { border-bottom: none; }
+  ul.pts li::before { content: '▸'; color: var(--cyan-dark); position: absolute; left: 0; font-size: 10px; top: 8px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .badge-high  { background: #fee2e2; color: #991b1b; }
+  .badge-mid   { background: #fef3c7; color: #92400e; }
+  .badge-low   { background: #d1fae5; color: #065f46; }
+  .badge-blue  { background: #dbeafe; color: #1e40af; }
+
+  /* ════════════════════════════════
+     SLIDE 2 — COMPANY OVERVIEW
+  ════════════════════════════════ */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    color: white;
+  }
+  .stat-icon { font-size: 22px; margin-bottom: 4px; }
+  .stat-val { font-size: 15px; font-weight: 900; margin-bottom: 2px; }
+  .stat-lbl { font-size: 10px; opacity: 0.7; }
+
+  /* ════════════════════════════════
+     SLIDE 3 — CERTIFICATIONS
+  ════════════════════════════════ */
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .cert-box {
+    background: white;
+    border: 2px solid var(--cyan);
+    border-radius: 12px;
+    padding: 18px 12px;
+    text-align: center;
+  }
+  .cert-icon { font-size: 30px; margin-bottom: 8px; }
+  .cert-name { font-size: 12px; font-weight: 800; color: var(--navy); line-height: 1.4; }
+
+  /* ════════════════════════════════
+     PESTEL card colors
+  ════════════════════════════════ */
+  .pestel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; height: 100%; }
+  .pc { border-radius: 10px; padding: 14px; border: 1px solid; }
+  .pc-P  { background:#eff6ff; border-color:#bfdbfe; }
+  .pc-E1 { background:#f0fdf4; border-color:#bbf7d0; }
+  .pc-S  { background:#fdf4ff; border-color:#e9d5ff; }
+  .pc-T  { background:#fff7ed; border-color:#fed7aa; }
+  .pc-E2 { background:#f0fdf4; border-color:#86efac; }
+  .pc-L  { background:#fefce8; border-color:#fde68a; }
+  .pc-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 8px; color: var(--navy); }
+  .pc ul { list-style: none; padding: 0; }
+  .pc ul li { font-size: 11.5px; padding: 3px 0 3px 12px; position: relative; line-height: 1.4; color: #374151; border-bottom: 1px solid rgba(0,0,0,0.05); }
+  .pc ul li:last-child { border-bottom: none; }
+  .pc ul li::before { content: '▸'; color: var(--cyan-dark); position: absolute; left: 0; font-size: 9px; top: 5px; }
+
+  /* ════════════════════════════════
+     FIVE FORCES
+  ════════════════════════════════ */
+  .force-row { margin-bottom: 14px; }
+  .force-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .force-name { font-size: 15px; font-weight: 700; color: #1a202c; }
+  .force-score { font-size: 15px; font-weight: 900; }
+  .force-bar { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+  .force-fill { height: 100%; border-radius: 6px; }
+  .bar-r .force-fill { background: var(--red); }
+  .bar-o .force-fill { background: var(--amber); }
+  .bar-g .force-fill { background: var(--green); }
+  .force-desc { font-size: 11.5px; color: #718096; margin-top: 3px; }
+
+  /* ════════════════════════════════
+     SWOT
+  ════════════════════════════════ */
+  .swot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    height: 100%;
+  }
+  .sq { border-radius: 10px; padding: 16px; border: 2px solid; }
+  .sq-S { background:#f0fdf4; border-color:#86efac; }
+  .sq-W { background:#fff1f2; border-color:#fda4af; }
+  .sq-O { background:#eff6ff; border-color:#93c5fd; }
+  .sq-T { background:#fff7ed; border-color:#fdba74; }
+  .sq-title { font-size: 14px; font-weight: 900; margin-bottom: 8px; display:flex; align-items:center; gap:5px; }
+  .sq-S .sq-title { color:#15803d; }
+  .sq-W .sq-title { color:#be123c; }
+  .sq-O .sq-title { color:#1d4ed8; }
+  .sq-T .sq-title { color:#c2410c; }
+  .sq ul { list-style: none; padding: 0; }
+  .sq ul li { font-size: 12px; padding: 3px 0 3px 12px; position: relative; line-height: 1.45; color: #374151; }
+  .sq ul li::before { content: '▸'; position: absolute; left: 0; font-size: 9px; top: 5px; color: #6b7280; }
+
+  /* ════════════════════════════════
+     BMC
+  ════════════════════════════════ */
+  .bmc-grid {
+    display: grid;
+    grid-template-areas: "kp ka vp cr cs" "kp kr vp cr cs" "cost cost vp rev rev";
+    grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr auto;
+    gap: 6px;
+    height: 100%;
+  }
+  .bc { border-radius: 8px; padding: 10px 12px; border: 1px solid; }
+  .bc-kp  { grid-area:kp;   background:#fef9c3; border-color:#fde047; }
+  .bc-ka  { grid-area:ka;   background:#dbeafe; border-color:#93c5fd; }
+  .bc-vp  { grid-area:vp;   background:#f0fdf4; border-color:#86efac; }
+  .bc-cr  { grid-area:cr;   background:#fce7f3; border-color:#f9a8d4; }
+  .bc-cs  { grid-area:cs;   background:#ede9fe; border-color:#c4b5fd; }
+  .bc-kr  { grid-area:kr;   background:#e0f2fe; border-color:#7dd3fc; }
+  .bc-cost { grid-area:cost; background:#fee2e2; border-color:#fca5a5; padding: 8px 12px; }
+  .bc-rev  { grid-area:rev;  background:#dcfce7; border-color:#86efac; padding: 8px 12px; }
+  .bc-lbl { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; opacity: 0.6; }
+  .bc ul { list-style: none; padding: 0; }
+  .bc ul li { font-size: 11px; padding: 2px 0 2px 10px; position: relative; line-height: 1.4; }
+  .bc ul li::before { content: '▸'; position: absolute; left: 0; font-size: 8px; top: 4px; color: #6b7280; }
+  .bc-cost ul, .bc-rev ul { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .bc-cost ul li, .bc-rev ul li { border: none; }
+
+  /* ════════════════════════════════
+     VALUE CHAIN
+  ════════════════════════════════ */
+  .vc-primary { display: flex; gap: 8px; margin-bottom: 16px; }
+  .va {
+    flex: 1;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 11px;
+    position: relative;
+  }
+  .va::after { content:'▸'; position:absolute; right:-10px; top:50%; transform:translateY(-50%); color:var(--cyan); font-size:14px; z-index:1; }
+  .va:last-child::after { display:none; }
+  .va-t { font-weight: 800; font-size: 11px; color: var(--cyan-dark); margin-bottom: 4px; }
+  .va-s { color: #718096; font-size: 10px; margin-bottom: 4px; }
+  .va-ok { color: var(--green); font-size: 10px; }
+  .va-warn { color: var(--amber); font-size: 10px; }
+
+  .vc-support { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .vs { background: #fdf4ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 12px; }
+  .vs-t { font-weight: 800; font-size: 11px; color: #7c3aed; margin-bottom: 5px; }
+  .vs p { font-size: 11px; color: #374151; line-height: 1.45; }
+
+  /* ════════════════════════════════
+     POSITIONING
+  ════════════════════════════════ */
+  .pm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    max-width: 380px;
+    height: 220px;
+  }
+  .pm-cell {
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    border: 2px solid transparent;
+  }
+  .pm-cell.sel { border-color: var(--navy); box-shadow: 0 4px 16px rgba(0,0,0,0.15); transform: scale(1.04); }
+  .pm-1 { background:#f0fdf4; color:#166534; }
+  .pm-2 { background:#eff6ff; color:#1e40af; }
+  .pm-3 { background:#fefce8; color:#854d0e; }
+  .pm-4 { background:#fdf4ff; color:#6b21a8; }
+  .pm-name { font-size: 14px; font-weight: 900; }
+  .pm-sub  { font-size: 10px; opacity: 0.65; }
+
+  /* ════════════════════════════════
+     TIMELINE / ACTIONS
+  ════════════════════════════════ */
+  .tl-header { font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .ac { border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; border-left: 4px solid; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ac-short  { background:#fff7ed; border-color:var(--amber); }
+  .ac-medium { background:#eff6ff; border-color:var(--cyan-dark); }
+  .ac-long   { background:#f0fdf4; border-color:var(--green); }
+  .ac-title { font-weight: 800; font-size: 13px; margin-bottom: 2px; color: #1a202c; }
+  .ac-desc  { font-size: 11.5px; color: #718096; line-height: 1.4; }
+  .ac-result { font-size: 11px; color: var(--green); margin-top: 3px; }
+  .ac-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .ac-tl { font-size: 10px; background: rgba(0,0,0,0.07); border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+
+  /* ════════════════════════════════
+     RISK & KPI
+  ════════════════════════════════ */
+  .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .risk-box { border-radius: 8px; padding: 12px; background: #fff5f5; border: 1px solid #fca5a5; }
+  .risk-top { font-weight: 800; font-size: 12.5px; color: var(--red); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .risk-mit { font-size: 11.5px; color: #374151; line-height: 1.4; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi-pill { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #166534; font-weight: 700; text-align: center; line-height: 1.4; }
+
+  /* ════════════════════════════════
+     FINAL SLIDE
+  ════════════════════════════════ */
+  .s-final {
+    background: linear-gradient(135deg, #0f2744 0%, #1e3a5f 50%, #0077b6 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+  }
+  .s-final::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 70%, rgba(0,180,216,0.15) 0%, transparent 60%);
+  }
+  .sf-title { font-size: 46px; font-weight: 900; position: relative; margin-bottom: 16px; }
+  .sf-title span { color: var(--cyan); }
+  .sf-sub { font-size: 18px; opacity: 0.75; position: relative; margin-bottom: 36px; }
+  .sf-pillars {
+    display: flex;
+    gap: 20px;
+    position: relative;
+  }
+  .sf-pillar {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 16px 24px;
+    min-width: 180px;
+  }
+  .sf-p-icon { font-size: 28px; margin-bottom: 6px; }
+  .sf-p-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+  .sf-p-sub { font-size: 11px; opacity: 0.65; }
+
+  /* ── Print / PDF ── */
+  @media print {
+    body { background: white; padding: 0; }
+    .slide {
+      box-shadow: none;
+      margin: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    @page {
+      size: 1280px 720px landscape;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     SLIDE 1 — COVER
+══════════════════════════════════ -->
+<div class="slide s1">
+  <div class="s1-date">分析日期：2026年6月</div>
+  <div class="s1-kicker">Strategic Analysis Report</div>
+  <div class="s1-title">🌿 芳茲<span>生技</span></div>
+  <div class="s1-line"></div>
+  <div class="s1-sub">芳茂企業股份有限公司｜策略分析報告</div>
+  <div class="s1-tags">
+    <span class="s1-tag">🏆 SNQ 國家品質標章</span>
+    <span class="s1-tag">✅ 衛福部抗疲勞認證</span>
+    <span class="s1-tag">🥇 Monde Selection 金牌</span>
+    <span class="s1-tag">🌏 外銷 20+ 國家</span>
+    <span class="s1-tag">📅 成立 2013 年</span>
+  </div>
+  <div class="slide-number">1 / 13</div>
+  <div class="corner-logo">Fangz Biotech</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 2 — COMPANY OVERVIEW
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🏢</span>
+    <div>
+      <div class="title">公司概況</div>
+      <div class="subtitle">芳茲生技（芳茂企業股份有限公司）</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="stat-grid" style="margin-bottom:16px">
+      <div class="stat-box"><div class="stat-icon">📅</div><div class="stat-val">2013</div><div class="stat-lbl">成立年份</div></div>
+      <div class="stat-box"><div class="stat-icon">👩</div><div class="stat-val">林明璇</div><div class="stat-lbl">創辦人</div></div>
+      <div class="stat-box"><div class="stat-icon">🏭</div><div class="stat-val">久津實業</div><div class="stat-lbl">代工夥伴（波蜜）</div></div>
+      <div class="stat-box"><div class="stat-icon">🌏</div><div class="stat-val">20+ 國</div><div class="stat-lbl">外銷市場</div></div>
+      <div class="stat-box"><div class="stat-icon">🏥</div><div class="stat-val">5 據點</div><div class="stat-lbl">醫療院所</div></div>
+    </div>
+    <div class="cols-2">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title">📦 主要產品線</div>
+          <ul class="pts">
+            <li>芳茲日月養生滴雞精（衛福部認證旗艦品）</li>
+            <li>芳茲黃金蜆精華</li>
+            <li>芳茲日月滴魚精</li>
+            <li>燕窩胜肽飲</li>
+            <li>薑黃養生飲品</li>
+            <li>葉黃素、蔓越莓等營養補充品（新推）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">🎯 核心客群</div>
+          <ul class="pts">
+            <li>備孕、孕婦、坐月子女性（核心）</li>
+            <li>30-50 歲職場女性</li>
+            <li>術後病後恢復族群</li>
+            <li>銀髮族 / 企業禮贈（B2B）</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title">🌍 通路佈局</div>
+          <ul class="pts">
+            <li>線上電商：蝦皮、momo、Pinkoi、官網直購</li>
+            <li>銀行 / 保險業務員推薦通路</li>
+            <li>實體門市（3 家）+ 醫療院所（5 據點）</li>
+            <li>海外代理商（美國、澳洲、馬來西亞、日本、香港等）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">📰 近期發展（2023-2025）</div>
+          <ul class="pts">
+            <li>啟動 OMO 虛實整合，開設 3 家品牌直營門市</li>
+            <li>進駐大向藥局等醫療通路，建立醫療背書</li>
+            <li>導入生產履歷系統，強化供應鏈透明化</li>
+            <li>創辦人媒體曝光（遠見、商業周刊），強化個人品牌</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">2 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 3 — CERTIFICATIONS
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🏆</span>
+    <div>
+      <div class="title">七大認證護城河</div>
+      <div class="subtitle">競品短期內難以複製的核心差異化壁壘</div>
+    </div>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div class="cert-grid">
+      <div class="cert-box">
+        <div class="cert-icon">✅</div>
+        <div class="cert-name">衛福部<br>健康食品認證<br><small style="color:#0077b6;font-size:10px">（抗疲勞功效）</small></div>
+      </div>
+      <div class="cert-box">
+        <div class="cert-icon">🏆</div>
+        <div class="cert-name">SNQ<br>國家品質標章<br><small style="color:#0077b6;font-size:10px">（生策會）</small></div>
+      </div>
+      <div class="cert-box">
+        <div class="cert-icon">🌿</div>
+        <div class="cert-name">無添加清淨標章<br>三星認證<br><small style="color:#0077b6;font-size:10px">（最高等級）</small></div>
+      </div>
+      <div class="cert-box">
+        <div class="cert-icon">🥇</div>
+        <div class="cert-name">Monde Selection<br>國際評鑑金牌<br><small style="color:#0077b6;font-size:10px">（比利時國際）</small></div>
+      </div>
+      <div class="cert-box" style="grid-column: span 1">
+        <div class="cert-icon">👴</div>
+        <div class="cert-name">銀發友善<br>食品認證</div>
+      </div>
+      <div class="cert-box">
+        <div class="cert-icon">🎗</div>
+        <div class="cert-name">癌友友善<br>食品認證</div>
+      </div>
+      <div class="cert-box">
+        <div class="cert-icon">🔬</div>
+        <div class="cert-name">SGS<br>多項安全檢驗<br><small style="color:#0077b6;font-size:10px">（定期送驗）</small></div>
+      </div>
+      <div class="cert-box" style="background:linear-gradient(135deg,#f0fdf4,#eff6ff);border-color:var(--cyan)">
+        <div class="cert-icon">🧬</div>
+        <div class="cert-name" style="color:var(--navy)">人體臨床試驗<br>通過<br><small style="color:var(--green);font-size:10px">（台灣業界首家）</small></div>
+      </div>
+    </div>
+    <div style="background:linear-gradient(90deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:10px;padding:14px 20px;font-size:13.5px;line-height:1.7;color:#1e3a5f">
+      <strong>🔑 關鍵洞察：</strong>衛福部健康食品認證申請耗時平均 2-3 年，費用高昂，為芳茲建立了強大的<strong>法規護城河</strong>。七大認證組合構成業界最完整的信任背書矩陣，是品牌定價溢價與客戶信任的核心基礎。
+    </div>
+  </div>
+  <div class="slide-number dark">3 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 4 — PESTEL
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🌐</span>
+    <div>
+      <div class="title">PESTEL 總體環境分析</div>
+      <div class="subtitle">整體評估：機大於威｜高齡化 + 保健意識 + 數位化三大順風</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="pestel-grid">
+      <div class="pc pc-P">
+        <div class="pc-lbl">🏛 政治 (Political) <span class="badge badge-mid" style="font-size:10px">中度</span></div>
+        <ul>
+          <li>衛福部健康食品法規形成進入障礙</li>
+          <li>政府推動台灣保健品品牌外銷補助</li>
+          <li>食品安全法規逐年趨嚴</li>
+          <li>兩岸關係影響原料供應鏈穩定性</li>
+        </ul>
+      </div>
+      <div class="pc pc-E1">
+        <div class="pc-lbl">💹 經濟 (Economic) <span class="badge badge-high" style="font-size:10px">高度</span></div>
+        <ul>
+          <li>台灣保健食品市場突破 1,500 億，年增 5-7%</li>
+          <li>滴雞精市場達 20 億，持續成長</li>
+          <li>高齡化加速銀髮族保健消費</li>
+          <li>通膨推高原料與物流成本</li>
+        </ul>
+      </div>
+      <div class="pc pc-S">
+        <div class="pc-lbl">👥 社會 (Social) <span class="badge badge-high" style="font-size:10px">高度</span></div>
+        <ul>
+          <li>少子化帶動孕婦高價值保健需求</li>
+          <li>女性意識抬頭，自我健康投資意願高</li>
+          <li>食安意識高漲，成分透明化要求提升</li>
+          <li>預防醫學觀念普及，治未病市場擴大</li>
+        </ul>
+      </div>
+      <div class="pc pc-T">
+        <div class="pc-lbl">🔬 科技 (Technological) <span class="badge badge-high" style="font-size:10px">高度</span></div>
+        <ul>
+          <li>電商 / 社群媒體大幅降低行銷門檻</li>
+          <li>直播電商、KOL 合作擴大品牌觸及</li>
+          <li>AI 個人化推薦提升電商轉換率</li>
+          <li>生物科技進步帶動新萃取技術</li>
+        </ul>
+      </div>
+      <div class="pc pc-E2">
+        <div class="pc-lbl">🌱 環境 (Environmental) <span class="badge badge-mid" style="font-size:10px">中度</span></div>
+        <ul>
+          <li>ESG 永續意識促使消費者偏好低碳產品</li>
+          <li>動物福利意識抬頭，供應鏈透明度需求</li>
+          <li>減塑趨勢影響包材選擇與成本</li>
+          <li>氣候變遷影響雞隻飼養環境</li>
+        </ul>
+      </div>
+      <div class="pc pc-L">
+        <div class="pc-lbl">⚖️ 法律 (Legal) <span class="badge badge-mid" style="font-size:10px">中度</span></div>
+        <ul>
+          <li>健康食品認證申請平均 2-3 年</li>
+          <li>各出口國食品法規差異大，合規成本高</li>
+          <li>廣告法規限制健康食品療效宣稱</li>
+          <li>既有認證構成護城河，新進者難追</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">4 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 5 — FIVE FORCES
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">⚡</span>
+    <div>
+      <div class="title">Porter 五力分析</div>
+      <div class="subtitle">產業吸引力：中度｜最大挑戰來自同業競爭強度</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="force-row bar-r">
+          <div class="force-top">
+            <span class="force-name">⚔️ 同業競爭強度</span>
+            <div style="display:flex;align-items:center;gap:8px"><span class="force-score" style="color:var(--red)">8 / 10</span><span class="badge badge-high">高</span></div>
+          </div>
+          <div class="force-bar"><div class="force-fill" style="width:80%"></div></div>
+          <div class="force-desc">田原香、農純鄉、白蘭氏、老協珍競爭激烈；OEM 品牌眾多，電商比價壓力大</div>
+        </div>
+        <div class="force-row bar-o">
+          <div class="force-top">
+            <span class="force-name">🚪 新進者威脅</span>
+            <div style="display:flex;align-items:center;gap:8px"><span class="force-score" style="color:var(--amber)">5 / 10</span><span class="badge badge-mid">中</span></div>
+          </div>
+          <div class="force-bar"><div class="force-fill" style="width:50%"></div></div>
+          <div class="force-desc">認證壁壘高（2-3 年），但 OEM 代工廠資源充足，低價品可快速上市</div>
+        </div>
+        <div class="force-row bar-o">
+          <div class="force-top">
+            <span class="force-name">🛒 買方議價力</span>
+            <div style="display:flex;align-items:center;gap:8px"><span class="force-score" style="color:var(--amber)">6 / 10</span><span class="badge badge-mid">中</span></div>
+          </div>
+          <div class="force-bar"><div class="force-fill" style="width:60%"></div></div>
+          <div class="force-desc">電商比價便利，促銷活動頻繁；孕婦核心客群忠誠度較高，稍緩議價壓力</div>
+        </div>
+        <div class="force-row bar-o">
+          <div class="force-top">
+            <span class="force-name">🏭 供應商議價力</span>
+            <div style="display:flex;align-items:center;gap:8px"><span class="force-score" style="color:var(--amber)">5 / 10</span><span class="badge badge-mid">中</span></div>
+          </div>
+          <div class="force-bar"><div class="force-fill" style="width:50%"></div></div>
+          <div class="force-desc">高度依賴久津實業代工；認證雞源有限，原料議價力中等</div>
+        </div>
+        <div class="force-row bar-o">
+          <div class="force-top">
+            <span class="force-name">🔄 替代品威脅</span>
+            <div style="display:flex;align-items:center;gap:8px"><span class="force-score" style="color:var(--amber)">6 / 10</span><span class="badge badge-mid">中</span></div>
+          </div>
+          <div class="force-bar"><div class="force-fill" style="width:60%"></div></div>
+          <div class="force-desc">傳統雞精、膠原蛋白飲、植物性蛋白補充品均為替代品；植物性趨勢加速</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title">🏆 主要競爭者</div>
+          <ul class="pts">
+            <li><strong>田原香</strong>：傳統養殖、實體通路強</li>
+            <li><strong>農純鄉</strong>：數位行銷強、電商第一</li>
+            <li><strong>白蘭氏</strong>：食品大廠低價量產</li>
+            <li><strong>老協珍、娘家</strong>：傳統中式保健</li>
+            <li><strong>桂格、正官庄</strong>：知名大廠跨入</li>
+          </ul>
+        </div>
+        <div style="background:linear-gradient(135deg,#fff7ed,#fef9c3);border:1px solid #fde68a;border-radius:10px;padding:16px">
+          <div style="font-weight:800;font-size:13px;color:#92400e;margin-bottom:8px">💡 產業結構洞察</div>
+          <p style="font-size:12.5px;color:#374151;line-height:1.6">市場仍在成長期（年增 10-15%），非零和競爭。衛福部認證制度構成進入障礙，有利認證品牌維持溢價。<br><br><strong>芳茲關鍵成功要素：</strong>品牌信任度（認證背書）× 通路廣度（OMO 擴張）</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">5 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 6 — SWOT
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">📊</span>
+    <div>
+      <div class="title">SWOT 分析矩陣</div>
+      <div class="subtitle">品牌強、認證全；通路窄、代工依賴是核心結構性挑戰</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="swot-grid">
+      <div class="sq sq-S">
+        <div class="sq-title">💪 S — 優勢（Strengths）</div>
+        <ul>
+          <li>台灣首家人體臨床試驗抗疲勞認證</li>
+          <li>七大國際認證完整體系（護城河）</li>
+          <li>久津（波蜜）製造後盾，SOP 穩定</li>
+          <li>創辦人林明璇個人品牌魅力</li>
+          <li>外銷 20+ 國，國際能見度高</li>
+        </ul>
+      </div>
+      <div class="sq sq-W">
+        <div class="sq-title">⚠️ W — 劣勢（Weaknesses）</div>
+        <ul>
+          <li>高度依賴久津單一代工廠（供應鏈集中風險）</li>
+          <li>實體通路初期，覆蓋率遠低於農純鄉</li>
+          <li>品牌知名度集中孕婦族群，大眾滲透不足</li>
+          <li>多品項策略可能分散資源與品牌焦點</li>
+        </ul>
+      </div>
+      <div class="sq sq-O">
+        <div class="sq-title">🌟 O — 機會（Opportunities）</div>
+        <ul>
+          <li>台灣保健食品市場年增 5-7%（1,500 億規模）</li>
+          <li>東南亞華人市場對台灣保健品接受度高</li>
+          <li>醫療通路合作深化，醫師推薦背書</li>
+          <li>男性抗疲勞市場尚未深耕（藍海）</li>
+        </ul>
+      </div>
+      <div class="sq sq-T">
+        <div class="sq-title">⚡ T — 威脅（Threats）</div>
+        <ul>
+          <li>農純鄉等競品加速跟進健康食品認證</li>
+          <li>電商平台競價壓力，品牌溢價空間受壓</li>
+          <li>植物性、素食保健品崛起替代部分市場</li>
+          <li>食安事件系統性品類波及風險</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">6 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 7 — TOWS
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🔀</span>
+    <div>
+      <div class="title">TOWS 交叉策略矩陣</div>
+      <div class="subtitle">以優勢把握機會 · 以優勢規避威脅 · 克服劣勢 · 降低風險</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:100%">
+      <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:10px;padding:18px">
+        <div style="font-weight:900;font-size:13px;color:#15803d;margin-bottom:10px">SO 策略 — 以優勢把握機會</div>
+        <ul class="pts">
+          <li>以衛福部認證+臨床試驗，主攻東南亞華人市場，建立「台灣最安心滴雞精」出口品牌形象</li>
+          <li>林明璇個人品牌 × 醫療通路合作，打造「醫師推薦首選」定位，深化院線銷售</li>
+        </ul>
+      </div>
+      <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:18px">
+        <div style="font-weight:900;font-size:13px;color:#1d4ed8;margin-bottom:10px">ST 策略 — 以優勢規避威脅</div>
+        <ul class="pts">
+          <li>持續擴充認證（有機、ISO、海外食品認證），拉高壁壘，使競品難以短期追上</li>
+          <li>強化品牌故事行銷與客戶訂閱制，降低電商促銷依賴，提高客戶終身價值（LTV）</li>
+        </ul>
+      </div>
+      <div style="background:#fdf4ff;border:2px solid #e9d5ff;border-radius:10px;padding:18px">
+        <div style="font-weight:900;font-size:13px;color:#7c3aed;margin-bottom:10px">WO 策略 — 克服劣勢把握機會</div>
+        <ul class="pts">
+          <li>加速 OMO 實體通路擴張，目標 3 年進駐全聯、康是美、屈臣氏等主流通路</li>
+          <li>針對男性上班族推出「抗疲勞」專屬行銷計畫，拓展非孕婦客群</li>
+        </ul>
+      </div>
+      <div style="background:#fff7ed;border:2px solid #fdba74;border-radius:10px;padding:18px">
+        <div style="font-weight:900;font-size:13px;color:#c2410c;margin-bottom:10px">WT 策略 — 降低劣勢規避威脅</div>
+        <ul class="pts">
+          <li>評估與久津以外的第二代工廠洽談合作，降低單一供應商風險</li>
+          <li>聚焦核心品項（滴雞精）做深做強，避免過度多角化分散品牌焦點與資源</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">7 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 8 — BMC
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🎨</span>
+    <div>
+      <div class="title">商業模式畫布（BMC）</div>
+      <div class="subtitle">Business Model Canvas — 芳茲生技</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="bmc-grid">
+      <div class="bc bc-kp">
+        <div class="bc-lbl">🤝 關鍵夥伴</div>
+        <ul><li>久津實業（代工生產）</li><li>認證雞隻農場</li><li>SGS / 衛福部機構</li><li>KOL / 醫療院所</li><li>海外代理商（20+國）</li></ul>
+      </div>
+      <div class="bc bc-ka">
+        <div class="bc-lbl">⚙️ 關鍵活動</div>
+        <ul><li>產品研發與認證申請</li><li>品牌行銷與社群經營</li><li>KOL 合作與媒體公關</li><li>電商平台管理</li><li>實體門市與醫療通路維護</li></ul>
+      </div>
+      <div class="bc bc-vp">
+        <div class="bc-lbl">💎 價值主張</div>
+        <ul>
+          <li>台灣首款人體臨床試驗抗疲勞認證</li>
+          <li>無腥味、無添加、生產履歷透明</li>
+          <li>七大國際認證品質保證</li>
+          <li>常溫保存、攜帶方便</li>
+          <li>照顧女性全生命週期健康</li>
+        </ul>
+      </div>
+      <div class="bc bc-cr">
+        <div class="bc-lbl">❤️ 客戶關係</div>
+        <ul><li>LINE 官方帳號一對一服務</li><li>營養師講座與保健諮詢</li><li>Instagram 社群互動</li><li>會員制度與訂閱優惠</li></ul>
+      </div>
+      <div class="bc bc-cs">
+        <div class="bc-lbl">👥 客戶群</div>
+        <ul><li>備孕、孕婦、月子女性（核心）</li><li>30-50 歲職場女性</li><li>術後病後恢復族群</li><li>銀髮族</li><li>企業禮贈（B2B）</li></ul>
+      </div>
+      <div class="bc bc-kr">
+        <div class="bc-lbl">🏗 關鍵資源</div>
+        <ul><li>衛福部健康食品認證（核心無形資產）</li><li>林明璇個人品牌影響力</li><li>久津製造能力與生產履歷</li><li>電商平台與官網流量</li></ul>
+      </div>
+      <div class="bc bc-cost">
+        <div class="bc-lbl">💸 成本結構</div>
+        <ul><li>代工製造成本（主要）</li><li>行銷推廣費用（KOL、廣告）</li><li>認證申請維護費用</li><li>實體門市租金與人力</li></ul>
+      </div>
+      <div class="bc bc-rev">
+        <div class="bc-lbl">💰 收入來源</div>
+        <ul><li>官網直售（最高毛利）</li><li>電商平台（momo/蝦皮）</li><li>銀行/保險業務員通路</li><li>海外代理與跨境電商</li><li>B2B 企業禮贈採購</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">8 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 9 — VALUE CHAIN
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🔗</span>
+    <div>
+      <div class="title">價值鏈分析</div>
+      <div class="subtitle">核心競爭優勢在品牌端，而非製造端</div>
+    </div>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">🔵 主要活動（Primary Activities）</div>
+      <div class="vc-primary">
+        <div class="va">
+          <div class="va-t">📥 進料後勤</div>
+          <div class="va-s">認證雞隻原料採購</div>
+          <div class="va-ok">✓ 完整生產履歷</div>
+          <div class="va-warn">△ 單一供應商集中</div>
+        </div>
+        <div class="va">
+          <div class="va-t">⚙️ 核心營運</div>
+          <div class="va-s">久津實業代工製程</div>
+          <div class="va-ok">✓ 蒸氣不回流技術</div>
+          <div class="va-warn">△ 製程控制力不足</div>
+        </div>
+        <div class="va">
+          <div class="va-t">📤 出料後勤</div>
+          <div class="va-s">倉儲配送與跨境物流</div>
+          <div class="va-ok">✓ 常溫保存、彈性高</div>
+          <div class="va-warn">△ 海外物流成本高</div>
+        </div>
+        <div class="va">
+          <div class="va-t">📣 行銷銷售</div>
+          <div class="va-s">多通路整合行銷</div>
+          <div class="va-ok">✓ KOL 口碑強</div>
+          <div class="va-warn">△ 實體通路不足</div>
+        </div>
+        <div class="va">
+          <div class="va-t">🛠 售後服務</div>
+          <div class="va-s">LINE 客服+營養諮詢</div>
+          <div class="va-ok">✓ 駐點營養師服務</div>
+          <div class="va-warn">△ 規模化能力待強化</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">🟣 支援活動（Support Activities）</div>
+      <div class="vc-support">
+        <div class="vs"><div class="vs-t">🏢 企業基礎建設</div><p>女性創業團隊，扁平化組織，決策靈活；規模化後管理挑戰增加</p></div>
+        <div class="vs"><div class="vs-t">👥 人力資源管理</div><p>聘請具臨床經驗營養師提供專業背書；留才機制待強化</p></div>
+        <div class="vs"><div class="vs-t">🔬 技術發展</div><p>人體臨床試驗、生產履歷數位化；研發依賴合作機構</p></div>
+        <div class="vs"><div class="vs-t">🛒 採購管理</div><p>雞源、輔料導入生產履歷系統；透明化是品牌核心承諾</p></div>
+      </div>
+    </div>
+    <div style="background:linear-gradient(90deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;font-size:12.5px;color:#1e3a5f;line-height:1.6">
+      <strong>💎 價值創造路徑：</strong>嚴格原料標準（信任基礎）→ 臨床試驗+多項認證（科學公信力）→ 創辦人故事（情感連結）→ 多通路觸達（購買便利）→ 售後營養師服務（客戶維繫）
+    </div>
+  </div>
+  <div class="slide-number dark">9 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 10 — POSITIONING & VRIO
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">🎯</span>
+    <div>
+      <div class="title">競爭定位 × VRIO 資源分析</div>
+      <div class="subtitle">差異化策略（廣泛市場）× 認證護城河是核心持續競爭優勢</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;text-align:center">Porter 競爭策略矩陣</div>
+        <div style="font-size:10px;color:#718096;text-align:center;margin-bottom:8px">← 廣泛市場 &nbsp;&nbsp;&nbsp;&nbsp; 利基市場 →</div>
+        <div class="pm" style="margin:0 auto 16px">
+          <div class="pm-cell pm-1"><span class="pm-name">成本領導</span><span class="pm-sub">廣泛市場</span></div>
+          <div class="pm-cell pm-2 sel"><span class="pm-name">★ 差異化</span><span class="pm-sub">廣泛市場</span></div>
+          <div class="pm-cell pm-3"><span class="pm-name">集中成本</span><span class="pm-sub">利基市場</span></div>
+          <div class="pm-cell pm-4"><span class="pm-name">集中差異化</span><span class="pm-sub">利基市場</span></div>
+        </div>
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:12.5px;color:#1e3a5f;line-height:1.6">
+          芳茲透過七大認證、人體臨床試驗、生產履歷透明化，建立顯著差異化，以相對高於均價的定價鎖定願意為品質付費的消費者，延伸至廣泛市場。
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">VRIO 資源分析框架</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:#dbeafe;border-radius:8px;padding:12px">
+            <div style="font-weight:800;font-size:11px;margin-bottom:6px;color:#1e40af">V — 有價值</div>
+            <ul class="pts" style="font-size:11px">
+              <li>衛福部抗疲勞健康食品認證</li>
+              <li>創辦人個人品牌故事</li>
+              <li>久津製造合作關係</li>
+            </ul>
+          </div>
+          <div style="background:#dcfce7;border-radius:8px;padding:12px">
+            <div style="font-weight:800;font-size:11px;margin-bottom:6px;color:#15803d">R — 稀有</div>
+            <ul class="pts" style="font-size:11px">
+              <li>人體臨床試驗（業界首家）</li>
+              <li>七大認證完整組合</li>
+            </ul>
+          </div>
+          <div style="background:#fef9c3;border-radius:8px;padding:12px">
+            <div style="font-weight:800;font-size:11px;margin-bottom:6px;color:#92400e">I — 難以模仿</div>
+            <ul class="pts" style="font-size:11px">
+              <li>創辦人備孕故事（不可複製）</li>
+              <li>認證申請需 2-3 年以上</li>
+            </ul>
+          </div>
+          <div style="background:#fce7f3;border-radius:8px;padding:12px">
+            <div style="font-weight:800;font-size:11px;margin-bottom:6px;color:#be185d">O — 有效組織</div>
+            <ul class="pts" style="font-size:11px">
+              <li>多通路銷售體系整合</li>
+              <li>OMO 虛實整合策略執行</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">10 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 11 — SHORT-TERM STRATEGY
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">⚡</span>
+    <div>
+      <div class="title">短期行動方案（0 – 12 個月）</div>
+      <div class="subtitle">加速OMO實體通路 × 訂閱制會員 × 男性市場開拓</div>
+    </div>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div class="ac ac-short">
+      <div>
+        <div class="ac-title">🏪 加速 OMO 實體通路擴張——目標進駐全聯、康是美</div>
+        <div class="ac-desc">電商平台競爭加劇，線下通路是突破覆蓋率瓶頸的關鍵。全聯 1,100+ 門市覆蓋是最快速提升觸及的路徑</div>
+        <div class="ac-result">📌 預期成果：新客觸及率提升 30%，品牌曝光度顯著增加</div>
+      </div>
+      <div class="ac-meta"><span class="badge badge-high">高優先</span><span class="ac-tl">0 - 6 個月</span></div>
+    </div>
+    <div class="ac ac-short">
+      <div>
+        <div class="ac-title">📦 強化訂閱制會員體系，提升顧客終身價值（LTV）</div>
+        <div class="ac-desc">建立「每月固定訂閱」方案，搭配健康管理追蹤服務，降低對電商促銷依賴，提高客戶黏著度</div>
+        <div class="ac-result">📌 預期成果：回購率提升 25%，訂閱客戶年消費額提升 40%</div>
+      </div>
+      <div class="ac-meta"><span class="badge badge-high">高優先</span><span class="ac-tl">3 - 9 個月</span></div>
+    </div>
+    <div class="ac ac-short">
+      <div>
+        <div class="ac-title">👨 男性抗疲勞市場專屬行銷計畫</div>
+        <div class="ac-desc">以「上班族能量補給」為主軸，開發針對男性的行銷素材，拓展非孕婦客群，降低業績季節性波動</div>
+        <div class="ac-result">📌 預期成果：男性客群佔比由現有不足 10% 提升至 25%</div>
+      </div>
+      <div class="ac-meta"><span class="badge badge-mid">中優先</span><span class="ac-tl">6 - 12 個月</span></div>
+    </div>
+    <div style="background:#fff7ed;border:1px solid #fde68a;border-radius:10px;padding:14px;font-size:12.5px;color:#92400e">
+      <strong>🎯 短期核心指標：</strong>新客觸及率 +30%｜男性客群佔比達 25%｜訂閱用戶 1,000+｜實體門市/據點 ≥ 5 個
+    </div>
+  </div>
+  <div class="slide-number dark">11 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 12 — MID & LONG TERM
+══════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="icon">📈</span>
+    <div>
+      <div class="title">中長期策略方向</div>
+      <div class="subtitle">中期（1-3年）東南亞聚焦 × 長期（3-5年）全生命週期品牌生態系</div>
+    </div>
+  </div>
+  <div class="slide-body">
+    <div class="cols-2">
+      <div>
+        <div class="tl-header">📈 中期行動（1 – 3 年）</div>
+        <div class="ac ac-medium">
+          <div>
+            <div class="ac-title">🌏 東南亞市場聚焦——優先深耕馬來西亞、新加坡</div>
+            <div class="ac-desc">集中資源在 2-3 個市場做深，建立當地品牌知名度，從分散外銷轉為精準突破</div>
+            <div class="ac-result">📌 海外收入占比提升至 25% 以上</div>
+          </div>
+          <div class="ac-meta"><span class="badge badge-high">高優先</span><span class="ac-tl">1-2 年</span></div>
+        </div>
+        <div class="ac ac-medium">
+          <div>
+            <div class="ac-title">🏭 建立第二代工廠合作，降低供應鏈集中風險</div>
+            <div class="ac-desc">評估與久津以外的合格食品廠洽談備援生產，建立雙軌供應能力</div>
+            <div class="ac-result">📌 供應中斷風險降低，產能彈性提升</div>
+          </div>
+          <div class="ac-meta"><span class="badge badge-high">高優先</span><span class="ac-tl">1-2 年</span></div>
+        </div>
+        <div class="ac ac-medium">
+          <div>
+            <div class="ac-title">🏢 企業 B2B 禮贈市場深耕</div>
+            <div class="ac-desc">以銀發友善、癌友友善認證向大型企業推廣員工健康禮品採購</div>
+            <div class="ac-result">📌 B2B 客戶貢獻度提升至總收入 20%</div>
+          </div>
+          <div class="ac-meta"><span class="badge badge-mid">中優先</span><span class="ac-tl">2-3 年</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="tl-header">🏔 長期方向（3 – 5 年）</div>
+        <div class="ac ac-long">
+          <div>
+            <div class="ac-title">🌿 打造「女性全生命週期保健品牌」生態系</div>
+            <div class="ac-desc">從滴雞精擴展為涵蓋備孕、孕期、哺乳、更年期各階段的完整保健解決方案</div>
+            <div class="ac-result">📌 客戶生命週期延長至 10 年以上</div>
+          </div>
+          <div class="ac-meta"><span class="badge badge-high">高優先</span><span class="ac-tl">3-5 年</span></div>
+        </div>
+        <div class="ac ac-long">
+          <div>
+            <div class="ac-title">🏗 探索自有製造能力或策略性入股生產合作</div>
+            <div class="ac-desc">規模達損益平衡後，評估自建小型生產設施或入股合作廠，強化製程控制力</div>
+            <div class="ac-result">📌 毛利率提升 5-10 個百分點</div>
+          </div>
+          <div class="ac-meta"><span class="badge badge-mid">中優先</span><span class="ac-tl">4-5 年</span></div>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px;margin-top:10px">
+          <div style="font-weight:800;font-size:12px;color:#15803d;margin-bottom:6px">🔑 關鍵 KPI 目標</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span style="background:white;border:1px solid #86efac;border-radius:6px;padding:4px 8px;font-size:11px;color:#166534">年營收增長 ≥20%</span>
+            <span style="background:white;border:1px solid #86efac;border-radius:6px;padding:4px 8px;font-size:11px;color:#166534">官網直購 ≥35%</span>
+            <span style="background:white;border:1px solid #86efac;border-radius:6px;padding:4px 8px;font-size:11px;color:#166534">海外收入 ≥25%</span>
+            <span style="background:white;border:1px solid #86efac;border-radius:6px;padding:4px 8px;font-size:11px;color:#166534">NPS ≥60</span>
+            <span style="background:white;border:1px solid #86efac;border-radius:6px;padding:4px 8px;font-size:11px;color:#166534">訂閱用戶 ≥5,000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number dark">12 / 13</div>
+  <div class="corner-logo dark">Fangz Biotech — Strategic Analysis</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SLIDE 13 — CLOSING
+══════════════════════════════════ -->
+<div class="slide s-final">
+  <div class="sf-title">三大策略主軸</div>
+  <div class="sf-sub">芳茲生技的下一步：品牌強、通路廣、海外深</div>
+  <div class="sf-pillars">
+    <div class="sf-pillar">
+      <div class="sf-p-icon">🏆</div>
+      <div class="sf-p-title">深化差異化優勢</div>
+      <div class="sf-p-sub">持續擴充認證矩陣<br>強化品牌故事行銷<br>訂閱制提升 LTV</div>
+    </div>
+    <div class="sf-pillar">
+      <div class="sf-p-icon">🏪</div>
+      <div class="sf-p-title">加速通路多元化</div>
+      <div class="sf-p-sub">OMO 進駐全聯、藥妝<br>醫療院線擴大布點<br>B2B 企業禮贈深耕</div>
+    </div>
+    <div class="sf-pillar">
+      <div class="sf-p-icon">🌏</div>
+      <div class="sf-p-title">海外市場聚焦突破</div>
+      <div class="sf-p-sub">東南亞華人市場優先<br>馬來西亞、新加坡先行<br>建立區域品牌影響力</div>
+    </div>
+  </div>
+  <div style="position:relative;margin-top:36px;font-size:13px;opacity:0.55;letter-spacing:1px">芳茲生技策略分析報告 · 2026年6月</div>
+  <div class="slide-number">13 / 13</div>
+  <div class="corner-logo">Fangz Biotech</div>
+</div>
+
+</body>
+</html>
