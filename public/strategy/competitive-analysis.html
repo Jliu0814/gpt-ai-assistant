@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芳茲生技｜競爭者分析：策略群組圖 × RS-MC 模型</title>
+<style>
+  :root {
+    --navy:#1e3a5f; --blue:#2d5a8e; --cyan:#00b4d8; --cyan-d:#0077b6;
+    --green:#2d9648; --amber:#e76f00; --red:#c0392b;
+    --bg:#f0f4f8; --card:#fff; --border:#e2e8f0;
+    --text:#1a202c; --muted:#718096;
+    --r:12px; --shadow:0 2px 12px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+  header{background:linear-gradient(135deg,#1e3a5f,#2d5a8e,#0077b6);color:#fff;padding:36px 24px 44px;text-align:center;position:relative}
+  header h1{font-size:clamp(22px,4vw,38px);font-weight:900;margin-bottom:6px}
+  header p{opacity:.75;font-size:14px}
+  .report-date{position:absolute;top:14px;right:18px;font-size:11px;opacity:.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+
+  /* Section */
+  .section{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin:24px 0;overflow:hidden}
+  .section-head{background:linear-gradient(90deg,var(--navy),var(--blue));color:#fff;padding:18px 28px;display:flex;align-items:center;gap:12px}
+  .section-head .icon{font-size:24px}
+  .section-head h2{font-size:20px;font-weight:900}
+  .section-head p{font-size:12px;opacity:.7;margin-top:2px}
+  .section-body{padding:24px 28px}
+
+  /* Axis definition table */
+  .axis-table{width:100%;border-collapse:collapse;margin-bottom:22px;font-size:13.5px}
+  .axis-table th{background:#f8fafc;color:var(--navy);font-weight:800;padding:10px 14px;border:1px solid var(--border);text-align:left}
+  .axis-table td{padding:9px 14px;border:1px solid var(--border);vertical-align:top;line-height:1.6}
+  .axis-table tr:hover td{background:#f8fafc}
+
+  /* SVG container */
+  .chart-box{background:#fafbfc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:20px}
+  svg{width:100%;height:auto;display:block}
+
+  /* Group legend */
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+  .legend-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+
+  /* Group cards */
+  .group-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:4px}
+  .group-card{border-radius:8px;padding:14px;border-left:4px solid}
+  .group-card .gc-title{font-size:13px;font-weight:800;margin-bottom:6px}
+  .group-card ul{list-style:none;padding:0}
+  .group-card ul li{font-size:12px;padding:2px 0 2px 12px;position:relative;color:#374151}
+  .group-card ul li::before{content:'▸';position:absolute;left:0;color:#9ca3af;font-size:9px;top:5px}
+  .gc-A{background:#eff6ff;border-color:#0077b6}
+  .gc-B{background:#fff7ed;border-color:#e76f00}
+  .gc-C{background:#fff1f2;border-color:#c0392b}
+  .gc-D{background:#fdf4ff;border-color:#7c3aed}
+  .gc-E{background:#f9fafb;border-color:#9ca3af}
+
+  /* Quadrant analysis */
+  .quad-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+  .quad-card{border-radius:8px;padding:14px;border:1px solid}
+  .qc-q1{background:#f0fdf4;border-color:#86efac}
+  .qc-q2{background:#eff6ff;border-color:#93c5fd}
+  .qc-q3{background:#fefce8;border-color:#fde68a}
+  .qc-q4{background:#fff1f2;border-color:#fda4af}
+  .qc-title{font-size:13px;font-weight:800;margin-bottom:6px}
+  .qc-q1 .qc-title{color:#15803d}
+  .qc-q2 .qc-title{color:#1d4ed8}
+  .qc-q3 .qc-title{color:#854d0e}
+  .qc-q4 .qc-title{color:#be123c}
+  .qc-brands{font-size:13px;font-weight:700;margin-bottom:5px;color:#374151}
+  .qc-desc{font-size:12px;color:var(--muted);line-height:1.55}
+
+  /* Score table */
+  .score-table{width:100%;border-collapse:collapse;font-size:13px}
+  .score-table th{background:var(--navy);color:#fff;padding:9px 12px;text-align:center;font-size:12px}
+  .score-table td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:center}
+  .score-table tr:hover td{background:#f8fafc}
+  .score-table td:first-child{text-align:left;font-weight:700}
+  .score-bar{display:inline-block;height:8px;border-radius:4px;background:var(--cyan-d);vertical-align:middle}
+
+  /* Implications */
+  .imp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .imp-card{border-radius:10px;padding:18px;border-left:4px solid}
+  .imp-card .ic-label{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;opacity:.7}
+  .imp-card .ic-title{font-size:14px;font-weight:800;margin-bottom:8px;color:var(--navy)}
+  .imp-card .ic-desc{font-size:13px;line-height:1.65;color:#374151}
+  .ic-insight{background:#eff6ff;border-color:var(--cyan-d)}
+  .ic-action{background:#f0fdf4;border-color:var(--green)}
+  .ic-risk{background:#fff7ed;border-color:var(--amber)}
+  .ic-opp{background:#fdf4ff;border-color:#7c3aed}
+
+  @media print{
+    body{background:#fff}
+    .section{box-shadow:none;page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="report-date">2026年6月</div>
+  <h1>🎯 芳茲生技 ｜競爭者分析</h1>
+  <p>策略群組圖（Strategic Group Map）× RS-MC 模型（Resource Strength – Market Coverage）</p>
+</header>
+
+<div class="wrap">
+
+<!-- ══════════ MODEL 1: STRATEGIC GROUP MAP ══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="icon">🗺</span>
+    <div>
+      <h2>模型一：策略群組圖（Strategic Group Map）</h2>
+      <p>揭示市場內競品在兩大策略維度上的聚集模式，找出競爭最激烈區域與策略空白</p>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <!-- Axis definitions -->
+    <table class="axis-table">
+      <tr>
+        <th style="width:100px">軸向</th>
+        <th style="width:160px">構面名稱</th>
+        <th>定義與衡量方式</th>
+        <th style="width:140px">選擇理由</th>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--cyan-d)">X 軸</strong></td>
+        <td><strong>通路廣度與整合度</strong><br><span style="font-size:11px;color:var(--muted)">Channel Breadth & Integration</span></td>
+        <td>衡量品牌同時覆蓋的銷售通路數量與整合程度：<br>
+          <span style="color:#9ca3af">低（1-3）</span>：僅電商或單一通路<br>
+          <span style="color:var(--amber)">中（4-6）</span>：電商＋部分實體或利基通路<br>
+          <span style="color:var(--green)">高（7-10）</span>：全通路整合（電商＋實體連鎖＋醫療院所＋B2B＋海外）
+        </td>
+        <td>通路是消費者觸及率的直接決定因素，也是保健品市場建立信任與規模的關鍵槓桿</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--red)">Y 軸</strong></td>
+        <td><strong>產品差異化程度</strong><br><span style="font-size:11px;color:var(--muted)">Product Differentiation Level</span></td>
+        <td>衡量品牌在成分、認證、科學佐證、品牌故事上的差異化深度：<br>
+          <span style="color:#9ca3af">低（1-3）</span>：同質化配方，無顯著認證，低價量產<br>
+          <span style="color:var(--amber)">中（4-6）</span>：部分品牌故事或認證，中等定位<br>
+          <span style="color:var(--green)">高（7-10）</span>：多項國際認證＋臨床試驗佐證＋獨特品牌敘事
+        </td>
+        <td>差異化程度直接決定品牌溢價空間與競爭護城河，是策略定位的核心維度</td>
+      </tr>
+    </table>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#0077b6"></div>芳茲生技</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e76f00"></div>農純鄉</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2d9648"></div>田原香</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>白蘭氏</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#8B5A2B"></div>桂格</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>老協珍</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#be185d"></div>娘家</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1e40af"></div>正官庄</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#9ca3af"></div>OEM品牌</div>
+    </div>
+
+    <!-- SVG: Strategic Group Map -->
+    <div class="chart-box">
+      <svg viewBox="0 0 720 530" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Group fills -->
+          <radialGradient id="gA" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#0077b6" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#0077b6" stop-opacity=".05"/>
+          </radialGradient>
+          <radialGradient id="gB" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e76f00" stop-opacity=".16"/>
+            <stop offset="100%" stop-color="#e76f00" stop-opacity=".04"/>
+          </radialGradient>
+          <radialGradient id="gC" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#c0392b" stop-opacity=".15"/>
+            <stop offset="100%" stop-color="#c0392b" stop-opacity=".04"/>
+          </radialGradient>
+          <radialGradient id="gD" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#7c3aed" stop-opacity=".13"/>
+            <stop offset="100%" stop-color="#7c3aed" stop-opacity=".03"/>
+          </radialGradient>
+          <radialGradient id="gE" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#9ca3af" stop-opacity=".20"/>
+            <stop offset="100%" stop-color="#9ca3af" stop-opacity=".05"/>
+          </radialGradient>
+          <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect x="80" y="30" width="600" height="440" fill="#fafafa" rx="4"/>
+
+        <!-- Grid lines (every 2 units: 1,3,5,7,9) -->
+        <!-- Vertical grid (X) -->
+        <line x1="80"  y1="30" x2="80"  y2="470" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="213" y1="30" x2="213" y2="470" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="347" y1="30" x2="347" y2="470" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="480" y1="30" x2="480" y2="470" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="613" y1="30" x2="613" y2="470" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="680" y1="30" x2="680" y2="470" stroke="#e2e8f0" stroke-width="1"/>
+
+        <!-- Horizontal grid (Y) -->
+        <line x1="80" y1="30"  x2="680" y2="30"  stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="80" y1="128" x2="680" y2="128" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="80" y1="226" x2="680" y2="226" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="80" y1="323" x2="680" y2="323" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="80" y1="421" x2="680" y2="421" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="80" y1="470" x2="680" y2="470" stroke="#e2e8f0" stroke-width="1"/>
+
+        <!-- X-axis labels -->
+        <text x="80"  y="488" text-anchor="middle" font-size="11" fill="#9ca3af">1</text>
+        <text x="213" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">3</text>
+        <text x="347" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">5</text>
+        <text x="480" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">7</text>
+        <text x="613" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">9</text>
+
+        <!-- Y-axis labels -->
+        <text x="70" y="474" text-anchor="end" font-size="11" fill="#9ca3af">1</text>
+        <text x="70" y="327" text-anchor="end" font-size="11" fill="#9ca3af">5</text>
+        <text x="70" y="181" text-anchor="end" font-size="11" fill="#9ca3af">7</text>
+        <text x="70" y="34"  text-anchor="end" font-size="11" fill="#9ca3af">9</text>
+
+        <!-- Axis titles -->
+        <text x="380" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568">通路廣度與整合度 →</text>
+        <text x="22" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568" transform="rotate(-90,22,250)">產品差異化程度 →</text>
+
+        <!-- ── Strategic Group Ellipses ── -->
+
+        <!-- Group D: 利基特色型 (老協珍, 娘家, 正官庄) — largest, behind others -->
+        <ellipse cx="310" cy="248" rx="105" ry="90" fill="url(#gD)" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="208" y="188" font-size="11" font-weight="700" fill="#7c3aed">D. 利基特色型</text>
+
+        <!-- Group A: 認證溢價型 (芳茲) -->
+        <ellipse cx="314" cy="103" rx="50" ry="38" fill="url(#gA)" stroke="#0077b6" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <text x="268" y="60" font-size="11" font-weight="700" fill="#0077b6">A. 認證溢價型</text>
+
+        <!-- Group B: 市場主流競爭者 (農純鄉, 田原香) -->
+        <ellipse cx="514" cy="262" rx="45" ry="52" fill="url(#gB)" stroke="#e76f00" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="472" y="218" font-size="11" font-weight="700" fill="#e76f00">B. 市場主流</text>
+
+        <!-- Group C: 大眾廣覆蓋 (白蘭氏, 桂格) -->
+        <ellipse cx="597" cy="373" rx="55" ry="55" fill="url(#gC)" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="548" y="326" font-size="11" font-weight="700" fill="#c0392b">C. 大眾廣覆蓋</text>
+
+        <!-- Group E: OEM -->
+        <ellipse cx="180" cy="446" rx="36" ry="28" fill="url(#gE)" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="148" y="428" font-size="10" font-weight="700" fill="#9ca3af">E. 低價跟隨</text>
+
+        <!-- ── Competitor Bubbles ── -->
+
+        <!-- 娘家 (247, 274) r=11 -->
+        <circle cx="247" cy="274" r="11" fill="#be185d" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>
+        <text x="247" y="278" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">娘</text>
+        <text x="247" y="262" text-anchor="middle" font-size="10" fill="#be185d" font-weight="700">娘家</text>
+
+        <!-- 老協珍 (380, 299) r=14 -->
+        <circle cx="380" cy="299" r="14" fill="#7c3aed" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>
+        <text x="380" y="303" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">老協</text>
+        <text x="395" y="293" text-anchor="start" font-size="10" fill="#7c3aed" font-weight="700">老協珍</text>
+
+        <!-- 正官庄 (314, 201) r=13 -->
+        <circle cx="314" cy="201" r="13" fill="#1e40af" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>
+        <text x="314" y="205" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">正官</text>
+        <text x="330" y="198" text-anchor="start" font-size="10" fill="#1e40af" font-weight="700">正官庄</text>
+
+        <!-- 芳茲★ (314, 103) r=18 — highlighted -->
+        <circle cx="314" cy="103" r="22" fill="#0077b6" fill-opacity=".15" stroke="#0077b6" stroke-width="2.5"/>
+        <circle cx="314" cy="103" r="18" fill="#0077b6" stroke="#fff" stroke-width="2"/>
+        <text x="314" y="107" text-anchor="middle" font-size="9" fill="#fff" font-weight="900">芳茲</text>
+        <text x="314" y="78" text-anchor="middle" font-size="11" fill="#0077b6" font-weight="900">★ 芳茲生技</text>
+
+        <!-- 農純鄉 (514, 250) r=22 -->
+        <circle cx="514" cy="250" r="22" fill="#e76f00" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="514" y="254" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">農純鄉</text>
+
+        <!-- 田原香 (514, 274) r=20 -->
+        <circle cx="514" cy="278" r="20" fill="#2d9648" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="514" y="282" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">田原香</text>
+
+        <!-- 白蘭氏 (614, 348) r=24 -->
+        <circle cx="614" cy="348" r="24" fill="#c0392b" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="614" y="352" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">白蘭氏</text>
+
+        <!-- 桂格 (580, 397) r=20 -->
+        <circle cx="580" cy="397" r="20" fill="#8B5A2B" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="580" y="401" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">桂格</text>
+
+        <!-- OEM (180, 446) r=12 -->
+        <circle cx="180" cy="446" r="12" fill="#9ca3af" fill-opacity=".9" stroke="#fff" stroke-width="1.5"/>
+        <text x="180" y="450" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">OEM</text>
+
+        <!-- Strategic move arrow for 芳茲 -->
+        <line x1="320" y1="118" x2="450" y2="220" stroke="#0077b6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowhead)" opacity=".6"/>
+        <text x="395" y="163" text-anchor="middle" font-size="10" fill="#0077b6" font-weight="600" transform="rotate(-40,395,163)">通路擴張方向</text>
+
+        <!-- Axis arrows -->
+        <line x1="80" y1="470" x2="685" y2="470" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="80" y1="470" x2="80" y2="25" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+        <!-- Note: bubble size ∝ estimated market presence -->
+        <text x="685" y="526" text-anchor="end" font-size="10" fill="#9ca3af">圓圈大小：估計市場規模｜箭頭：芳茲擴張方向</text>
+      </svg>
+    </div>
+
+    <!-- Group summary -->
+    <div class="group-grid">
+      <div class="group-card gc-A">
+        <div class="gc-title" style="color:#0077b6">A. 認證溢價型（芳茲）</div>
+        <ul>
+          <li>通路廣度：★★★★☆（4.5）</li>
+          <li>差異化程度：★★★★★（8.5）</li>
+          <li>核心優勢：七大認證＋臨床試驗</li>
+          <li>通路覆蓋是最大發展瓶頸</li>
+        </ul>
+      </div>
+      <div class="group-card gc-B">
+        <div class="gc-title" style="color:#e76f00">B. 市場主流競爭者（農純鄉、田原香）</div>
+        <ul>
+          <li>通路廣度：★★★★（7.5）</li>
+          <li>差異化：★★★（5–5.5）</li>
+          <li>電商雙雄，部分實體通路</li>
+          <li>對芳茲威脅最直接</li>
+        </ul>
+      </div>
+      <div class="group-card gc-C">
+        <div class="gc-title" style="color:#c0392b">C. 大眾廣覆蓋（白蘭氏、桂格）</div>
+        <ul>
+          <li>通路廣度：★★★★★（8.5–9）</li>
+          <li>差異化：★★（2.5–3.5）</li>
+          <li>食品大廠，量販/藥局全鋪貨</li>
+          <li>主打大眾普及，非直接競品</li>
+        </ul>
+      </div>
+      <div class="group-card gc-D">
+        <div class="gc-title" style="color:#7c3aed">D. 利基特色型（老協珍、娘家、正官庄）</div>
+        <ul>
+          <li>通路廣度：★★★（3.5–5.5）</li>
+          <li>差異化：★★★（4.5–6.5）</li>
+          <li>各有利基定位（韓系/禮品/坐月子）</li>
+          <li>資源有限，難以正面競爭</li>
+        </ul>
+      </div>
+      <div class="group-card gc-E">
+        <div class="gc-title" style="color:#6b7280">E. 低價跟隨者（OEM品牌）</div>
+        <ul>
+          <li>通路廣度：★★（2.5）</li>
+          <li>差異化：★（1.5）</li>
+          <li>電商低價切入，無品牌資產</li>
+          <li>對芳茲威脅：電商價格戰</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ MODEL 2: RS-MC MODEL ══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="icon">📡</span>
+    <div>
+      <h2>模型二：RS-MC 競爭強度矩陣</h2>
+      <p>Resource Strength（資源強度）× Market Coverage（市場覆蓋率）— 四象限競爭地位分析</p>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <table class="axis-table">
+      <tr>
+        <th style="width:100px">軸向</th>
+        <th style="width:180px">構面名稱</th>
+        <th>定義與衡量方式（此品類專屬）</th>
+        <th style="width:140px">選擇理由</th>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--cyan-d)">X 軸 — MC</strong></td>
+        <td><strong>市場覆蓋率</strong><br><span style="font-size:11px;color:var(--muted)">Market Coverage</span></td>
+        <td>衡量品牌在此品類（保健飲品/滴雞精）的市場觸及廣度：<br>
+          <strong>通路覆蓋</strong>（電商/實體/醫療/海外）權重40%<br>
+          <strong>消費者認知度</strong>（品牌搜尋量、媒體聲量）權重35%<br>
+          <strong>市場佔有率估計</strong>（電商銷售排名）權重25%
+        </td>
+        <td>MC衡量「有多少消費者能找到並購買你」，是銷售規模的前置指標</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--red)">Y 軸 — RS</strong></td>
+        <td><strong>資源強度</strong><br><span style="font-size:11px;color:var(--muted)">Resource Strength</span></td>
+        <td>衡量品牌在此品類中可動員的策略性資源強度：<br>
+          <strong>品牌資產</strong>（認證、口碑、忠誠度）權重40%<br>
+          <strong>行銷資源</strong>（行銷預算、KOL網絡）權重30%<br>
+          <strong>供應鏈能力</strong>（生產穩定性、成本控制）權重30%
+        </td>
+        <td>RS衡量「你有多少底氣去競爭和擴張」；特別納入無形資產（認證），使芳茲的實際資源被客觀評估</td>
+      </tr>
+    </table>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#0077b6"></div>芳茲生技</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e76f00"></div>農純鄉</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2d9648"></div>田原香</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>白蘭氏</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#8B5A2B"></div>桂格</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>老協珍</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#be185d"></div>娘家</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1e40af"></div>正官庄</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#9ca3af"></div>OEM品牌</div>
+    </div>
+
+    <!-- SVG: RS-MC Model -->
+    <div class="chart-box">
+      <svg viewBox="0 0 720 530" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#0077b6"/>
+          </marker>
+        </defs>
+
+        <!-- Quadrant backgrounds -->
+        <!-- Q2: Low MC, High RS (top-left) — blue -->
+        <rect x="80" y="30" width="267" height="244" fill="#eff6ff" fill-opacity=".7" rx="4"/>
+        <!-- Q1: High MC, High RS (top-right) — green -->
+        <rect x="347" y="30" width="333" height="244" fill="#f0fdf4" fill-opacity=".7" rx="4"/>
+        <!-- Q4: Low MC, Low RS (bottom-left) — red/pink -->
+        <rect x="80" y="274" width="267" height="196" fill="#fff1f2" fill-opacity=".7" rx="4"/>
+        <!-- Q3: High MC, Low RS (bottom-right) — yellow -->
+        <rect x="347" y="274" width="333" height="196" fill="#fefce8" fill-opacity=".7" rx="4"/>
+
+        <!-- Quadrant borders -->
+        <line x1="347" y1="30"  x2="347" y2="470" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,3"/>
+        <line x1="80"  y1="274" x2="680" y2="274" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,3"/>
+
+        <!-- Quadrant labels -->
+        <text x="214" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8" opacity=".7">Q2：資源優勢利基</text>
+        <text x="214" y="70" text-anchor="middle" font-size="11" fill="#3b82f6" opacity=".7">High RS · Low MC</text>
+
+        <text x="513" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#15803d" opacity=".7">Q1：市場霸主</text>
+        <text x="513" y="70" text-anchor="middle" font-size="11" fill="#22c55e" opacity=".7">High RS · High MC</text>
+
+        <text x="214" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c" opacity=".7">Q4：低競爭者</text>
+        <text x="214" y="310" text-anchor="middle" font-size="11" fill="#f43f5e" opacity=".7">Low RS · Low MC</text>
+
+        <text x="513" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#854d0e" opacity=".7">Q3：通路型跟隨者</text>
+        <text x="513" y="310" text-anchor="middle" font-size="11" fill="#f59e0b" opacity=".7">Low RS · High MC</text>
+
+        <!-- Grid lines -->
+        <line x1="80"  y1="30"  x2="80"  y2="470" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="213" y1="30"  x2="213" y2="470" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="480" y1="30"  x2="480" y2="470" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="613" y1="30"  x2="613" y2="470" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="680" y1="30"  x2="680" y2="470" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="80" y1="30"   x2="680" y2="30"  stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="80" y1="128"  x2="680" y2="128" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="80" y1="226"  x2="680" y2="226" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="80" y1="323"  x2="680" y2="323" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="80" y1="421"  x2="680" y2="421" stroke="#e2e8f0" stroke-width=".8" stroke-dasharray="3,4"/>
+        <line x1="80" y1="470"  x2="680" y2="470" stroke="#e2e8f0" stroke-width="1"/>
+
+        <!-- Axis tick labels -->
+        <text x="80"  y="488" text-anchor="middle" font-size="11" fill="#9ca3af">1</text>
+        <text x="213" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">3</text>
+        <text x="347" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">5</text>
+        <text x="480" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">7</text>
+        <text x="613" y="488" text-anchor="middle" font-size="11" fill="#9ca3af">9</text>
+        <text x="70" y="474" text-anchor="end" font-size="11" fill="#9ca3af">1</text>
+        <text x="70" y="327" text-anchor="end" font-size="11" fill="#9ca3af">5</text>
+        <text x="70" y="181" text-anchor="end" font-size="11" fill="#9ca3af">7</text>
+        <text x="70" y="34"  text-anchor="end" font-size="11" fill="#9ca3af">9</text>
+
+        <!-- Axis titles -->
+        <text x="380" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568">市場覆蓋率（MC）→</text>
+        <text x="22" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568" transform="rotate(-90,22,250)">資源強度（RS）→</text>
+
+        <!-- ── Competitor Bubbles ── -->
+
+        <!-- 農純鄉 MC=8.0, RS=7.0 → x=547, y=177 -->
+        <circle cx="547" cy="177" r="22" fill="#e76f00" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text cx="547" cy="177" x="547" y="181" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">農純鄉</text>
+
+        <!-- 田原香 MC=7.5, RS=6.5 → x=514, y=201 -->
+        <circle cx="514" cy="205" r="20" fill="#2d9648" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="514" y="209" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">田原香</text>
+
+        <!-- 白蘭氏 MC=7.0, RS=5.5 → x=480, y=250 -->
+        <circle cx="480" cy="250" r="24" fill="#c0392b" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="480" y="254" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">白蘭氏</text>
+
+        <!-- 桂格 MC=6.0, RS=4.0 → x=414, y=323 -->
+        <circle cx="414" cy="323" r="20" fill="#8B5A2B" fill-opacity=".85" stroke="#fff" stroke-width="2"/>
+        <text x="414" y="327" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">桂格</text>
+
+        <!-- 老協珍 MC=5.2, RS=4.2 → x=360, y=314 -->
+        <circle cx="363" cy="314" r="14" fill="#7c3aed" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>
+        <text x="363" y="318" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">老協珍</text>
+
+        <!-- 正官庄 MC=4.5, RS=5.2 → x=314, y=265 -->
+        <circle cx="314" cy="265" r="13" fill="#1e40af" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>
+        <text x="314" y="269" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">正官庄</text>
+
+        <!-- 芳茲★ MC=4.0, RS=6.0 → x=280, y=226 -->
+        <!-- Glow ring -->
+        <circle cx="280" cy="226" r="26" fill="#0077b6" fill-opacity=".12" stroke="#0077b6" stroke-width="2" stroke-dasharray="4,2"/>
+        <circle cx="280" cy="226" r="19" fill="#0077b6" stroke="#fff" stroke-width="2"/>
+        <text x="280" y="230" text-anchor="middle" font-size="9" fill="#fff" font-weight="900">★芳茲</text>
+        <text x="280" y="204" text-anchor="middle" font-size="11" fill="#0077b6" font-weight="900">★ 芳茲生技</text>
+
+        <!-- 娘家 MC=3.0, RS=3.0 → x=213, y=372 -->
+        <circle cx="213" cy="372" r="11" fill="#be185d" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>
+        <text x="213" y="376" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">娘家</text>
+
+        <!-- OEM MC=2.0, RS=2.0 → x=147, y=421 -->
+        <circle cx="147" cy="421" r="12" fill="#9ca3af" fill-opacity=".9" stroke="#fff" stroke-width="1.5"/>
+        <text x="147" y="425" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">OEM</text>
+
+        <!-- Strategy arrows for 芳茲 -->
+        <!-- Arrow pointing right (expand MC) -->
+        <line x1="300" y1="226" x2="420" y2="195" stroke="#0077b6" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr2)" opacity=".7"/>
+        <text x="370" y="200" text-anchor="middle" font-size="10" fill="#0077b6" font-weight="600">拓展MC</text>
+        <!-- Arrow pointing up (strengthen RS) — optional -->
+
+        <!-- Axis arrows -->
+        <line x1="80" y1="470" x2="685" y2="470" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="80" y1="470" x2="80" y2="25" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Note -->
+        <text x="685" y="526" text-anchor="end" font-size="10" fill="#9ca3af">圓圈大小：估計品類市場規模｜分隔線：MC=5, RS=5</text>
+      </svg>
+    </div>
+
+    <!-- Quadrant analysis -->
+    <div class="quad-grid">
+      <div class="quad-card qc-q1">
+        <div class="qc-title">Q1 市場霸主（High MC + High RS）</div>
+        <div class="qc-brands">農純鄉、田原香、白蘭氏</div>
+        <div class="qc-desc">同時具備強大資源與廣泛市場覆蓋。農純鄉、田原香是滴雞精品類雙雄，各自以電商與實體通路建立領先地位；白蘭氏則以食品大廠資源維持傳統雞精通路領導力。<br><br><strong>對芳茲的威脅：</strong>農純鄉/田原香是直接競品，持續加速認證與行銷投入，若芳茲不擴張MC，差距將持續擴大。</div>
+      </div>
+      <div class="quad-card qc-q2">
+        <div class="qc-title">Q2 資源優勢利基（High RS + Low MC）</div>
+        <div class="qc-brands">★ 芳茲生技、正官庄</div>
+        <div class="qc-desc">擁有強大品類資源（認證、品牌故事、製造穩定性），但市場覆蓋率尚不足。這是「潛力型」位置——資源已到位，缺的是通路覆蓋的執行力。<br><br><strong>芳茲的機會：</strong>這是最佳起點，「有子彈，沒戰場」；OMO擴張與東南亞布局是打開MC的關鍵。向Q1移動是最優先策略。</div>
+      </div>
+      <div class="quad-card qc-q3">
+        <div class="qc-title">Q3 通路型跟隨者（High MC + Low RS）</div>
+        <div class="qc-brands">桂格、老協珍</div>
+        <div class="qc-desc">通路廣但品類資源薄弱，靠通路慣性維持銷售。桂格藉量販通路廣鋪，老協珍依禮贈傳統維持存在感。<br><br><strong>對芳茲的威脅：</strong>低度威脅。這些品牌缺乏在品類中深化資源的動力，更難以跟上芳茲的認證差異化策略。</div>
+      </div>
+      <div class="quad-card qc-q4">
+        <div class="qc-title">Q4 低競爭者（Low RS + Low MC）</div>
+        <div class="qc-brands">娘家、OEM品牌</div>
+        <div class="qc-desc">資源與覆蓋均有限，屬於利基或低價切入者。<br><br><strong>對芳茲的威脅：</strong>OEM品牌對電商價格帶形成壓力，但品牌背書能力薄弱，無法正面挑戰芳茲的高端認證定位。娘家在坐月子利基市場具有情感連結，但規模有限。</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ COMPETITOR SCORE TABLE ══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="icon">📊</span>
+    <div>
+      <h2>競爭者評分彙整表</h2>
+      <p>兩大模型所有維度評分（1–10分）與說明</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;width:90px">品牌</th>
+          <th>通路廣度</th>
+          <th>差異化程度</th>
+          <th>市場覆蓋率(MC)</th>
+          <th>資源強度(RS)</th>
+          <th>策略群組</th>
+          <th>RS-MC象限</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:#eff6ff">
+          <td>★ 芳茲生技</td>
+          <td>4.5 <div class="score-bar" style="width:45%;background:#0077b6"></div></td>
+          <td>8.5 <div class="score-bar" style="width:85%;background:#0077b6"></div></td>
+          <td>4.0 <div class="score-bar" style="width:40%;background:#0077b6"></div></td>
+          <td>6.0 <div class="score-bar" style="width:60%;background:#0077b6"></div></td>
+          <td><span style="background:#eff6ff;color:#0077b6;border:1px solid #93c5fd;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">A 認證溢價型</span></td>
+          <td><span style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q2 資源優勢利基</span></td>
+        </tr>
+        <tr>
+          <td>農純鄉</td>
+          <td>7.5 <div class="score-bar" style="width:75%;background:#e76f00"></div></td>
+          <td>5.5 <div class="score-bar" style="width:55%;background:#e76f00"></div></td>
+          <td>8.0 <div class="score-bar" style="width:80%;background:#e76f00"></div></td>
+          <td>7.0 <div class="score-bar" style="width:70%;background:#e76f00"></div></td>
+          <td><span style="background:#fff7ed;color:#e76f00;border:1px solid #fed7aa;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">B 市場主流</span></td>
+          <td><span style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q1 市場霸主</span></td>
+        </tr>
+        <tr>
+          <td>田原香</td>
+          <td>7.5 <div class="score-bar" style="width:75%;background:#2d9648"></div></td>
+          <td>5.0 <div class="score-bar" style="width:50%;background:#2d9648"></div></td>
+          <td>7.5 <div class="score-bar" style="width:75%;background:#2d9648"></div></td>
+          <td>6.5 <div class="score-bar" style="width:65%;background:#2d9648"></div></td>
+          <td><span style="background:#fff7ed;color:#e76f00;border:1px solid #fed7aa;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">B 市場主流</span></td>
+          <td><span style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q1 市場霸主</span></td>
+        </tr>
+        <tr>
+          <td>白蘭氏</td>
+          <td>9.0 <div class="score-bar" style="width:90%;background:#c0392b"></div></td>
+          <td>3.5 <div class="score-bar" style="width:35%;background:#c0392b"></div></td>
+          <td>7.0 <div class="score-bar" style="width:70%;background:#c0392b"></div></td>
+          <td>5.5 <div class="score-bar" style="width:55%;background:#c0392b"></div></td>
+          <td><span style="background:#fff1f2;color:#c0392b;border:1px solid #fda4af;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">C 大眾廣覆蓋</span></td>
+          <td><span style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q1 市場霸主</span></td>
+        </tr>
+        <tr>
+          <td>桂格</td>
+          <td>8.5 <div class="score-bar" style="width:85%;background:#8B5A2B"></div></td>
+          <td>2.5 <div class="score-bar" style="width:25%;background:#8B5A2B"></div></td>
+          <td>6.0 <div class="score-bar" style="width:60%;background:#8B5A2B"></div></td>
+          <td>4.0 <div class="score-bar" style="width:40%;background:#8B5A2B"></div></td>
+          <td><span style="background:#fff1f2;color:#c0392b;border:1px solid #fda4af;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">C 大眾廣覆蓋</span></td>
+          <td><span style="background:#fefce8;color:#854d0e;border:1px solid #fde68a;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q3 通路型跟隨</span></td>
+        </tr>
+        <tr>
+          <td>老協珍</td>
+          <td>5.5 <div class="score-bar" style="width:55%;background:#7c3aed"></div></td>
+          <td>4.5 <div class="score-bar" style="width:45%;background:#7c3aed"></div></td>
+          <td>5.2 <div class="score-bar" style="width:52%;background:#7c3aed"></div></td>
+          <td>4.2 <div class="score-bar" style="width:42%;background:#7c3aed"></div></td>
+          <td><span style="background:#fdf4ff;color:#7c3aed;border:1px solid #e9d5ff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">D 利基特色</span></td>
+          <td><span style="background:#fefce8;color:#854d0e;border:1px solid #fde68a;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q3 通路型跟隨</span></td>
+        </tr>
+        <tr>
+          <td>正官庄</td>
+          <td>4.5 <div class="score-bar" style="width:45%;background:#1e40af"></div></td>
+          <td>6.5 <div class="score-bar" style="width:65%;background:#1e40af"></div></td>
+          <td>4.5 <div class="score-bar" style="width:45%;background:#1e40af"></div></td>
+          <td>5.2 <div class="score-bar" style="width:52%;background:#1e40af"></div></td>
+          <td><span style="background:#fdf4ff;color:#7c3aed;border:1px solid #e9d5ff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">D 利基特色</span></td>
+          <td><span style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q2 資源優勢利基</span></td>
+        </tr>
+        <tr>
+          <td>娘家</td>
+          <td>3.5 <div class="score-bar" style="width:35%;background:#be185d"></div></td>
+          <td>5.0 <div class="score-bar" style="width:50%;background:#be185d"></div></td>
+          <td>3.0 <div class="score-bar" style="width:30%;background:#be185d"></div></td>
+          <td>3.0 <div class="score-bar" style="width:30%;background:#be185d"></div></td>
+          <td><span style="background:#fdf4ff;color:#7c3aed;border:1px solid #e9d5ff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">D 利基特色</span></td>
+          <td><span style="background:#fff1f2;color:#be123c;border:1px solid #fda4af;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q4 低競爭者</span></td>
+        </tr>
+        <tr>
+          <td>OEM品牌</td>
+          <td>2.5 <div class="score-bar" style="width:25%;background:#9ca3af"></div></td>
+          <td>1.5 <div class="score-bar" style="width:15%;background:#9ca3af"></div></td>
+          <td>2.0 <div class="score-bar" style="width:20%;background:#9ca3af"></div></td>
+          <td>2.0 <div class="score-bar" style="width:20%;background:#9ca3af"></div></td>
+          <td><span style="background:#f9fafb;color:#6b7280;border:1px solid #d1d5db;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">E 低價跟隨</span></td>
+          <td><span style="background:#fff1f2;color:#be123c;border:1px solid #fda4af;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700">Q4 低競爭者</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ STRATEGIC IMPLICATIONS ══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="icon">💡</span>
+    <div>
+      <h2>芳茲生技策略意涵</h2>
+      <p>整合兩大模型的洞察，轉化為可執行的競爭策略方向</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="imp-grid">
+      <div class="imp-card ic-insight">
+        <div class="ic-label">核心洞察 1</div>
+        <div class="ic-title">芳茲身處「策略空白」——最高差異化、最強認證</div>
+        <div class="ic-desc">在策略群組圖中，芳茲獨占「高差異化 + 中通路」的 Group A 位置，在認證維度上幾乎沒有直接競爭者。這個「認證空白區」是其他品牌 2-3 年內難以追趕的護城河，也是溢價定價的根基。<br><br><strong>行動方向：</strong>持續擴充認證（海外食品法規、有機認證），讓這道護城河越來越深。</div>
+      </div>
+      <div class="imp-card ic-insight">
+        <div class="ic-label">核心洞察 2</div>
+        <div class="ic-title">RS-MC 顯示：芳茲是「有子彈沒戰場」的 Q2 位置</div>
+        <div class="ic-desc">在RS-MC模型中，芳茲落在 Q2（高RS + 低MC）。這意味著資源強度已足，卡點在「市場覆蓋率」——消費者還沒辦法在對的地方找到芳茲。<br><br><strong>行動方向：</strong>優先投資通路擴張（全聯、康是美、醫療院所），讓MC從4提升到6以上，向Q1移動。</div>
+      </div>
+      <div class="imp-card ic-action">
+        <div class="ic-label">競爭策略 1</div>
+        <div class="ic-title">對農純鄉 / 田原香（Q1霸主）：錯位競爭、不正面衝突</div>
+        <div class="ic-desc">農純鄉、田原香在電商已建立強大基礎，正面競爭電商份額成本高、效果差。芳茲應以「認證背書的高端路線」錯開，優先進攻醫療通路（醫師推薦）和企業禮贈（B2B）——這是農純鄉/田原香著力較少的藍海。</div>
+      </div>
+      <div class="imp-card ic-action">
+        <div class="ic-label">競爭策略 2</div>
+        <div class="ic-title">對白蘭氏 / 桂格（C群組大廠）：品類分隔、避免低價泥沼</div>
+        <div class="ic-desc">白蘭氏、桂格雖通路廣，但差異化低，訴求是「大眾普及」。芳茲切勿為了擴大覆蓋而進行價格妥協——進駐大型量販通路需維持高端價格帶與獨立陳列，強調「認證等級」以區隔品類位置。</div>
+      </div>
+      <div class="imp-card ic-opp">
+        <div class="ic-label">機會洞察</div>
+        <div class="ic-title">正官庄是最值得警惕的 Q2 同業</div>
+        <div class="ic-desc">正官庄與芳茲同在 Q2，具備高端品牌資源與韓系健康文化背書，且在消費者認知中已有「高端保健」印象。若正官庄加速拓展MC（如進駐醫療通路），將與芳茲形成直接競爭。<br><br><strong>建議：</strong>加速與醫療院所的獨家合作，搶先建立「醫療通路首選保健品」的先占優勢。</div>
+      </div>
+      <div class="imp-card ic-risk">
+        <div class="ic-label">風險提示</div>
+        <div class="ic-title">若農純鄉跟上認證——Group A 保護圈將縮小</div>
+        <div class="ic-desc">農純鄉正積極申請健康食品認證。若取得衛福部認證，其在策略群組圖中將從 B 群組向 A 群組移動，直接壓縮芳茲的差異化空間。<br><br><strong>應對：</strong>持續申請下一代認證（抗氧化、提升免疫力等新功效認證），以時間換取壁壘，使競品永遠跑在後面。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>
