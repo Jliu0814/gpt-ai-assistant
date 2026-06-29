@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>策略分析平台 | Strategic Analysis Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #2d5a8e;
+    --accent: #00b4d8;
+    --accent-dark: #0077b6;
+    --success: #2d9648;
+    --warning: #e76f00;
+    --danger: #c0392b;
+    --neutral: #6b7280;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --text-muted: #718096;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 60%, var(--accent-dark) 100%);
+    color: white;
+    padding: 40px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  header p {
+    font-size: 16px;
+    opacity: 0.85;
+    position: relative;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    margin-top: 12px;
+    position: relative;
+  }
+
+  /* ── Input Section ── */
+  #input-section {
+    max-width: 780px;
+    margin: -28px auto 40px;
+    padding: 0 20px;
+  }
+  .input-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 36px 40px;
+  }
+  .input-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #fafbfc;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,180,216,0.12);
+    background: white;
+  }
+  .form-group input::placeholder { color: #b0b8c1; }
+
+  .privacy-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 3px solid var(--accent);
+  }
+
+  #analyze-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 16px 32px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    letter-spacing: 0.3px;
+  }
+  #analyze-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(30,58,95,0.3);
+  }
+  #analyze-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── Loading ── */
+  #loading-section {
+    max-width: 600px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .loading-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 48px 40px;
+  }
+  .spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-message {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 24px;
+  }
+  .loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+  .loading-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--text-muted);
+    background: #f8fafc;
+    transition: all 0.3s;
+  }
+  .loading-step.active {
+    background: #e8f7fb;
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  .loading-step.done {
+    background: #eaf7ee;
+    color: var(--success);
+  }
+  .step-icon { width: 20px; text-align: center; font-size: 15px; }
+
+  /* ── Error ── */
+  #error-section {
+    max-width: 600px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+  }
+  .error-card {
+    background: #fff5f5;
+    border: 2px solid #fed7d7;
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    text-align: center;
+  }
+  .error-card h3 { color: var(--danger); margin-bottom: 10px; font-size: 18px; }
+  .error-card p { color: #c53030; font-size: 14px; }
+  .retry-btn {
+    margin-top: 16px;
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ── Results ── */
+  #results-section { max-width: 1100px; margin: 0 auto 60px; padding: 0 20px; }
+
+  .company-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 32px 40px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-lg);
+  }
+  .company-name { font-size: 30px; font-weight: 800; margin-bottom: 4px; }
+  .company-industry { font-size: 16px; opacity: 0.8; margin-bottom: 20px; }
+  .company-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── Tabs ── */
+  .tabs-wrapper {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--border);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 16px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active {
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; padding: 32px; }
+  .tab-panel.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 14px;
+  }
+
+  /* ── Grid Layouts ── */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-high { background: #fee2e2; color: #991b1b; }
+  .badge-medium { background: #fef3c7; color: #92400e; }
+  .badge-low { background: #d1fae5; color: #065f46; }
+
+  /* ── List items ── */
+  .item-list { list-style: none; }
+  .item-list li {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    background: #f8fafc;
+    font-size: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .item-list li::before {
+    content: '▸';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .detail-item {
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  .detail-item .item-title { font-weight: 700; font-size: 14px; color: var(--primary); margin-bottom: 4px; }
+  .detail-item .item-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── PESTEL ── */
+  .pestel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .pestel-card {
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .pestel-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .pestel-label { font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+  .pestel-icon { font-size: 24px; }
+  .pestel-P { background: #eff6ff; border-color: #bfdbfe; }
+  .pestel-E1 { background: #f0fdf4; border-color: #bbf7d0; }
+  .pestel-S { background: #fdf4ff; border-color: #e9d5ff; }
+  .pestel-T { background: #fff7ed; border-color: #fed7aa; }
+  .pestel-E2 { background: #f0fdf4; border-color: #86efac; }
+  .pestel-L { background: #fefce8; border-color: #fde68a; }
+
+  /* ── Five Forces ── */
+  .force-bar-container { margin-bottom: 16px; }
+  .force-bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .force-name { font-size: 14px; font-weight: 600; }
+  .force-score { font-size: 14px; font-weight: 700; }
+  .force-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .force-bar-fill { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+  .force-score-1-3 .force-bar-fill { background: var(--success); }
+  .force-score-4-6 .force-bar-fill { background: var(--warning); }
+  .force-score-7-10 .force-bar-fill { background: var(--danger); }
+
+  .chart-container { position: relative; height: 340px; margin: 20px auto; max-width: 380px; }
+
+  /* ── SWOT ── */
+  .swot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .swot-quadrant {
+    border-radius: var(--radius-sm);
+    padding: 20px;
+  }
+  .swot-S { background: #f0fdf4; border: 2px solid #86efac; }
+  .swot-W { background: #fff1f2; border: 2px solid #fda4af; }
+  .swot-O { background: #eff6ff; border: 2px solid #93c5fd; }
+  .swot-T { background: #fff7ed; border: 2px solid #fdba74; }
+  .swot-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swot-S .swot-title { color: #15803d; }
+  .swot-W .swot-title { color: #be123c; }
+  .swot-O .swot-title { color: #1d4ed8; }
+  .swot-T .swot-title { color: #c2410c; }
+
+  .strategy-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .strategy-card {
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-size: 13px;
+    border-left: 4px solid;
+  }
+  .strategy-SO { background: #f0fdf4; border-color: #22c55e; }
+  .strategy-ST { background: #eff6ff; border-color: #3b82f6; }
+  .strategy-WO { background: #fdf4ff; border-color: #a855f7; }
+  .strategy-WT { background: #fff7ed; border-color: #f97316; }
+  .strategy-card-title { font-weight: 800; font-size: 12px; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+  /* ── BMC ── */
+  .bmc-grid {
+    display: grid;
+    grid-template-areas:
+      "kp ka vp cr cs"
+      "kp kr vp cr cs"
+      "cost cost cost rev rev";
+    grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr auto;
+    gap: 8px;
+    min-height: 400px;
+  }
+  .bmc-cell {
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    border: 1px solid;
+    font-size: 13px;
+  }
+  .bmc-kp { grid-area: kp; background: #fef9c3; border-color: #fde047; }
+  .bmc-ka { grid-area: ka; background: #dbeafe; border-color: #93c5fd; }
+  .bmc-vp { grid-area: vp; background: #f0fdf4; border-color: #86efac; }
+  .bmc-cr { grid-area: cr; background: #fce7f3; border-color: #f9a8d4; }
+  .bmc-cs { grid-area: cs; background: #ede9fe; border-color: #c4b5fd; }
+  .bmc-kr { grid-area: kr; background: #e0f2fe; border-color: #7dd3fc; }
+  .bmc-cost { grid-area: cost; background: #fee2e2; border-color: #fca5a5; }
+  .bmc-rev { grid-area: rev; background: #dcfce7; border-color: #86efac; }
+  .bmc-title { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; opacity: 0.7; }
+
+  @media (max-width: 700px) {
+    .bmc-grid {
+      grid-template-areas: "kp" "ka" "kr" "vp" "cr" "cs" "cost" "rev";
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+  }
+
+  /* ── Value Chain ── */
+  .vc-primary {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .vc-activity {
+    flex: 1;
+    min-width: 140px;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+    border: 1px solid #93c5fd;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-size: 13px;
+    position: relative;
+  }
+  .vc-activity::after {
+    content: '▸';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 18px;
+    z-index: 1;
+  }
+  .vc-activity:last-child::after { display: none; }
+  .vc-activity-title { font-weight: 700; font-size: 12px; color: var(--accent-dark); margin-bottom: 6px; }
+
+  .vc-support { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .vc-support-item {
+    background: #fdf4ff;
+    border: 1px solid #e9d5ff;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-size: 13px;
+  }
+  .vc-support-title { font-weight: 700; font-size: 12px; color: #7c3aed; margin-bottom: 6px; }
+
+  /* ── Porter Matrix ── */
+  .porter-matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    max-width: 500px;
+    margin: 0 auto 24px;
+    height: 260px;
+  }
+  .pm-cell {
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .pm-cell.selected { border-color: var(--primary); transform: scale(1.04); box-shadow: var(--shadow-lg); }
+  .pm-1 { background: #f0fdf4; color: #166534; }
+  .pm-2 { background: #eff6ff; color: #1e40af; }
+  .pm-3 { background: #fefce8; color: #854d0e; }
+  .pm-4 { background: #fdf4ff; color: #6b21a8; }
+  .pm-cell .pm-name { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .pm-cell .pm-sub { font-size: 11px; opacity: 0.7; }
+  .pm-axis-label { text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+
+  /* ── Recommendations ── */
+  .exec-summary {
+    background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .timeline-section { margin-bottom: 28px; }
+  .timeline-header {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .action-card {
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    border-left: 4px solid;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+  }
+  .action-card-short { background: #fff7ed; border-color: var(--warning); }
+  .action-card-medium { background: #eff6ff; border-color: var(--accent-dark); }
+  .action-card-long { background: #f0fdf4; border-color: var(--success); }
+  .action-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .action-desc { font-size: 13px; color: var(--text-muted); }
+  .action-meta { text-align: right; }
+  .action-timeline { font-size: 12px; background: rgba(0,0,0,0.06); border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+
+  .risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .risk-card {
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    border: 1px solid;
+    background: #fff5f5;
+    border-color: #fca5a5;
+  }
+  .risk-title { font-weight: 700; font-size: 14px; color: var(--danger); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .risk-mitigation { font-size: 13px; color: var(--text-muted); }
+
+  .metrics-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .metric-pill {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #166534;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── Export Button ── */
+  #export-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(30,58,95,0.4);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  #export-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(30,58,95,0.5); }
+
+  /* ── Utilities ── */
+  .text-muted { color: var(--text-muted); font-size: 13px; }
+  .section-desc { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+  .hidden { display: none !important; }
+
+  @media print {
+    header, #input-section, #export-btn { display: none; }
+    .tab-panel { display: block !important; page-break-before: always; }
+    .tabs-wrapper > .tabs { display: none; }
+    body { background: white; }
+  }
+
+  @media (max-width: 640px) {
+    .input-card { padding: 24px 20px; }
+    .tab-panel { padding: 20px 16px; }
+    .swot-grid { grid-template-columns: 1fr; }
+    .bmc-grid { grid-template-columns: 1fr; }
+    .company-header { padding: 24px; }
+    .company-name { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h1>🔭 策略分析平台</h1>
+  <p>AI 驅動的深度策略管理分析工具</p>
+  <div class="header-badge">✦ 結合 PESTEL ｜ 五力分析 ｜ SWOT ｜ BMC ｜ 價值鏈 ｜ 競爭定位 ｜ 策略建議</div>
+</header>
+
+<!-- Input Section -->
+<section id="input-section">
+  <div class="input-card">
+    <h2>🔍 開始策略分析</h2>
+    <div class="form-group">
+      <label>公司名稱或官網網址</label>
+      <input type="text" id="company-input" placeholder="例如：台積電、Apple、Tesla、amazon.com…" />
+    </div>
+    <div class="form-group">
+      <label>Anthropic API Key</label>
+      <input type="password" id="api-key-input" placeholder="sk-ant-api03-…" autocomplete="off" />
+    </div>
+    <div class="privacy-note">🔒 API Key 僅在本次請求中使用，不會被儲存於伺服器</div>
+    <button id="analyze-btn" onclick="startAnalysis()">🚀 開始深度策略分析</button>
+  </div>
+</section>
+
+<!-- Loading Section -->
+<section id="loading-section" class="hidden">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <div class="loading-message" id="loading-msg">正在進行深度策略分析，請稍候…</div>
+    <div class="loading-steps" id="loading-steps">
+      <div class="loading-step" id="step-0"><span class="step-icon">⏳</span> 收集公司資訊與背景研究</div>
+      <div class="loading-step" id="step-1"><span class="step-icon">⏳</span> PESTEL 總體環境分析</div>
+      <div class="loading-step" id="step-2"><span class="step-icon">⏳</span> Porter 五力競爭分析</div>
+      <div class="loading-step" id="step-3"><span class="step-icon">⏳</span> SWOT 內外部環境分析</div>
+      <div class="loading-step" id="step-4"><span class="step-icon">⏳</span> 商業模式與價值鏈分析</div>
+      <div class="loading-step" id="step-5"><span class="step-icon">⏳</span> 競爭定位與策略建議生成</div>
+    </div>
+  </div>
+</section>
+
+<!-- Error Section -->
+<section id="error-section" class="hidden">
+  <div class="error-card">
+    <h3>⚠️ 分析失敗</h3>
+    <p id="error-msg">發生未知錯誤</p>
+    <button class="retry-btn" onclick="resetToInput()">↩ 返回重試</button>
+  </div>
+</section>
+
+<!-- Results Section -->
+<section id="results-section" class="hidden">
+  <!-- Company Header -->
+  <div class="company-header" id="company-header-card">
+    <div class="company-name" id="res-company-name">—</div>
+    <div class="company-industry" id="res-company-industry">—</div>
+    <div class="company-stats" id="res-company-stats"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-wrapper">
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" onclick="switchTab('overview', this)">🏢 公司概況</button>
+      <button class="tab-btn" onclick="switchTab('pestel', this)">🌐 PESTEL</button>
+      <button class="tab-btn" onclick="switchTab('five-forces', this)">⚡ 五力分析</button>
+      <button class="tab-btn" onclick="switchTab('swot', this)">📊 SWOT</button>
+      <button class="tab-btn" onclick="switchTab('bmc', this)">🎨 商業模式</button>
+      <button class="tab-btn" onclick="switchTab('value-chain', this)">🔗 價值鏈</button>
+      <button class="tab-btn" onclick="switchTab('positioning', this)">🎯 競爭定位</button>
+      <button class="tab-btn" onclick="switchTab('recommendations', this)">💡 策略建議</button>
+    </div>
+
+    <!-- Tab: Overview -->
+    <div id="tab-overview" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">🏢 公司概況</div>
+        <p class="section-desc" id="ov-overview"></p>
+        <div class="grid-2" style="margin-top:20px">
+          <div>
+            <div class="card-title" style="font-size:15px;border:none;padding:0;margin-bottom:12px">📦 主要產品與服務</div>
+            <ul class="item-list" id="ov-products"></ul>
+          </div>
+          <div>
+            <div class="card-title" style="font-size:15px;border:none;padding:0;margin-bottom:12px">🌍 主要市場</div>
+            <ul class="item-list" id="ov-markets"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💼 商業模式概述</div>
+        <p id="ov-business-model" class="section-desc"></p>
+      </div>
+      <div class="card">
+        <div class="card-title">📰 近期重要發展</div>
+        <p id="ov-recent" class="section-desc"></p>
+      </div>
+    </div>
+
+    <!-- Tab: PESTEL -->
+    <div id="tab-pestel" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🌐 PESTEL 總體環境分析</div>
+        <p class="section-desc">分析影響企業的六大總體環境力量，評估機會與威脅。</p>
+        <div class="pestel-grid" id="pestel-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔎 整體環境評估</div>
+        <p id="pestel-overall" class="section-desc"></p>
+      </div>
+    </div>
+
+    <!-- Tab: Five Forces -->
+    <div id="tab-five-forces" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">⚡ 五力評分</div>
+          <div id="force-bars"></div>
+          <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border)">
+            <div class="card-title" style="font-size:15px;border:none;padding:0;margin-bottom:8px">產業吸引力：<span id="industry-attract"></span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📡 五力雷達圖</div>
+          <div class="chart-container">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 詳細分析</div>
+        <div id="force-details"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔎 整體產業結構分析</div>
+        <p id="force-overall" class="section-desc"></p>
+      </div>
+    </div>
+
+    <!-- Tab: SWOT -->
+    <div id="tab-swot" class="tab-panel">
+      <div class="card">
+        <div class="card-title">📊 SWOT 分析矩陣</div>
+        <div class="swot-grid" id="swot-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔀 交叉策略分析（TOWS Matrix）</div>
+        <p class="section-desc" style="margin-bottom:16px">整合四象限洞察，產出四類交叉策略。</p>
+        <div class="strategy-cards" id="swot-strategies"></div>
+      </div>
+    </div>
+
+    <!-- Tab: BMC -->
+    <div id="tab-bmc" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🎨 商業模式畫布（Business Model Canvas）</div>
+        <p class="section-desc">Osterwalder 九宮格商業模式分析框架。</p>
+        <div class="bmc-grid" id="bmc-grid"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Value Chain -->
+    <div id="tab-value-chain" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🔗 主要活動（Primary Activities）</div>
+        <div class="vc-primary" id="vc-primary"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏗 支援活動（Support Activities）</div>
+        <div class="vc-support" id="vc-support"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💎 價值創造分析</div>
+        <p id="vc-summary" class="section-desc"></p>
+      </div>
+    </div>
+
+    <!-- Tab: Positioning -->
+    <div id="tab-positioning" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🎯 Porter 競爭策略定位</div>
+        <div class="pm-axis-label">競爭優勢來源 ▸ 成本領導 vs. 差異化</div>
+        <div class="porter-matrix" id="porter-matrix"></div>
+        <p id="porter-explanation" class="section-desc"></p>
+      </div>
+      <div class="card">
+        <div class="card-title">💎 核心競能與持續競爭優勢</div>
+        <div class="grid-2">
+          <div>
+            <div class="card-title" style="font-size:15px;border:none;padding:0;margin-bottom:10px">核心能力</div>
+            <ul class="item-list" id="core-competencies"></ul>
+          </div>
+          <div>
+            <div class="card-title" style="font-size:15px;border:none;padding:0;margin-bottom:10px">持續競爭優勢</div>
+            <ul class="item-list" id="sustainable-adv"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔬 VRIO 資源分析</div>
+        <div class="grid-2" id="vrio-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🚀 策略建議方向</div>
+        <p id="rec-strategy" class="section-desc"></p>
+        <p id="rec-rationale" class="section-desc" style="margin-top:12px"></p>
+      </div>
+    </div>
+
+    <!-- Tab: Recommendations -->
+    <div id="tab-recommendations" class="tab-panel">
+      <div class="exec-summary" id="exec-summary"></div>
+
+      <div class="timeline-section">
+        <div class="timeline-header">⚡ 短期行動方案（0–12 個月）</div>
+        <div id="actions-short"></div>
+      </div>
+      <div class="timeline-section">
+        <div class="timeline-header">📈 中期策略行動（1–3 年）</div>
+        <div id="actions-medium"></div>
+      </div>
+      <div class="timeline-section">
+        <div class="timeline-header">🏔 長期策略方向（3–5 年）</div>
+        <div id="actions-long"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚠️ 關鍵風險與緩解</div>
+        <div class="risk-grid" id="risk-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📏 成功指標（KPI）</div>
+        <div class="metrics-grid" id="kpi-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 投資優先領域</div>
+        <ul class="item-list" id="invest-list"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button id="export-btn" onclick="window.print()">🖨 列印 / 匯出</button>
+
+<script>
+// ── State ──
+let analysisData = null;
+let radarChartInstance = null;
+let loadingTimer = null;
+
+// ── Tab switching ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── UI state helpers ──
+function showSection(id) {
+  ['input-section','loading-section','error-section','results-section'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function resetToInput() {
+  showSection('input-section');
+  document.getElementById('analyze-btn').disabled = false;
+  clearInterval(loadingTimer);
+}
+
+// ── Loading animation ──
+function startLoadingAnimation() {
+  let step = 0;
+  const steps = document.querySelectorAll('.loading-step');
+  steps.forEach(s => { s.classList.remove('active', 'done'); s.querySelector('.step-icon').textContent = '⏳'; });
+
+  loadingTimer = setInterval(() => {
+    if (step > 0) {
+      steps[step - 1].classList.remove('active');
+      steps[step - 1].classList.add('done');
+      steps[step - 1].querySelector('.step-icon').textContent = '✅';
+    }
+    if (step < steps.length) {
+      steps[step].classList.add('active');
+      steps[step].querySelector('.step-icon').textContent = '⚙️';
+      step++;
+    }
+  }, 8000);
+}
+
+// ── Main analysis ──
+async function startAnalysis() {
+  const company = document.getElementById('company-input').value.trim();
+  const apiKey = document.getElementById('api-key-input').value.trim();
+
+  if (!company) { alert('請輸入公司名稱或網址'); return; }
+  if (!apiKey) { alert('請輸入 Anthropic API Key'); return; }
+
+  document.getElementById('analyze-btn').disabled = true;
+  showSection('loading-section');
+  startLoadingAnimation();
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ company, apiKey }),
+    });
+
+    const json = await res.json();
+    clearInterval(loadingTimer);
+
+    if (!res.ok || !json.success) {
+      document.getElementById('error-msg').textContent = json.error || '分析失敗，請確認 API Key 是否正確。';
+      showSection('error-section');
+      document.getElementById('analyze-btn').disabled = false;
+      return;
+    }
+
+    analysisData = json.data;
+    renderResults(analysisData);
+    showSection('results-section');
+    document.getElementById('export-btn').style.display = 'flex';
+    // reset tabs to first
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+    document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===0));
+
+  } catch (err) {
+    clearInterval(loadingTimer);
+    document.getElementById('error-msg').textContent = err.message;
+    showSection('error-section');
+    document.getElementById('analyze-btn').disabled = false;
+  }
+}
+
+// ── Render helpers ──
+const h = s => s || '—';
+const badgeClass = level => ({ HIGH: 'badge-high', MEDIUM: 'badge-medium', LOW: 'badge-low' })[level] || 'badge-medium';
+const badgeText = level => ({ HIGH: '高', MEDIUM: '中', LOW: '低' })[level] || level;
+
+function listItems(arr, el) {
+  if (!el) return;
+  el.innerHTML = (arr || []).map(i => `<li>${i}</li>`).join('');
+}
+
+function detailItems(arr, el) {
+  if (!el) return;
+  el.innerHTML = (arr || []).map(i =>
+    `<div class="detail-item"><div class="item-title">▸ ${h(i.item)}</div><div class="item-desc">${h(i.detail)}</div></div>`
+  ).join('');
+}
+
+function actionCards(arr, el, cls) {
+  if (!el) return;
+  el.innerHTML = (arr || []).map(a => `
+    <div class="action-card ${cls}">
+      <div>
+        <div class="action-title">${h(a.action)}</div>
+        <div class="action-desc">${h(a.rationale)}</div>
+        <div class="action-desc" style="margin-top:4px;color:var(--success)">📌 預期成果：${h(a.expectedOutcome)}</div>
+      </div>
+      <div class="action-meta">
+        <span class="badge ${badgeClass(a.priority)}">${badgeText(a.priority)}</span><br>
+        <span class="action-timeline" style="margin-top:6px;display:inline-block">${h(a.timeline)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Main render ──
+function renderResults(d) {
+  renderOverview(d.company);
+  renderPestel(d.pestel);
+  renderFiveForces(d.portersFiveForces);
+  renderSwot(d.swot);
+  renderBmc(d.businessModelCanvas);
+  renderValueChain(d.valueChain);
+  renderPositioning(d.competitivePositioning);
+  renderRecommendations(d.strategicRecommendations);
+}
+
+// ── 1. Overview ──
+function renderOverview(c) {
+  if (!c) return;
+  document.getElementById('res-company-name').textContent = h(c.name);
+  document.getElementById('res-company-industry').textContent = h(c.industry);
+
+  const stats = [
+    { icon: '📅', label: '成立', value: c.founded },
+    { icon: '🌏', label: '總部', value: c.headquarters },
+    { icon: '👥', label: '員工', value: c.employees },
+    { icon: '💰', label: '營收', value: c.revenue },
+  ];
+  document.getElementById('res-company-stats').innerHTML = stats.map(s =>
+    `<div class="stat-pill">${s.icon} ${s.label}：${h(s.value)}</div>`
+  ).join('');
+
+  document.getElementById('ov-overview').textContent = h(c.overview);
+  document.getElementById('ov-business-model').textContent = h(c.businessModel);
+  document.getElementById('ov-recent').textContent = h(c.recentDevelopments);
+  listItems(c.keyProducts, document.getElementById('ov-products'));
+  listItems(c.markets, document.getElementById('ov-markets'));
+}
+
+// ── 2. PESTEL ──
+function renderPestel(p) {
+  if (!p) return;
+  const items = [
+    { key: 'political', label: 'P — 政治 (Political)', icon: '🏛', cls: 'pestel-P', data: p.political },
+    { key: 'economic', label: 'E — 經濟 (Economic)', icon: '💹', cls: 'pestel-E1', data: p.economic },
+    { key: 'social', label: 'S — 社會 (Social)', icon: '👥', cls: 'pestel-S', data: p.social },
+    { key: 'technological', label: 'T — 科技 (Technological)', icon: '🔬', cls: 'pestel-T', data: p.technological },
+    { key: 'environmental', label: 'E — 環境 (Environmental)', icon: '🌱', cls: 'pestel-E2', data: p.environmental },
+    { key: 'legal', label: 'L — 法律 (Legal)', icon: '⚖️', cls: 'pestel-L', data: p.legal },
+  ];
+  document.getElementById('pestel-grid').innerHTML = items.map(item => {
+    const d = item.data || {};
+    return `
+      <div class="pestel-card ${item.cls}">
+        <div class="pestel-card-header">
+          <span class="pestel-label">${item.label}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge ${badgeClass(d.impact)}">${badgeText(d.impact)}</span>
+            <span class="pestel-icon">${item.icon}</span>
+          </div>
+        </div>
+        <ul class="item-list">
+          ${(d.factors||[]).map(f=>`<li>${f}</li>`).join('')}
+        </ul>
+        ${d.opportunities?.length ? `<div style="margin-top:10px;font-size:12px;color:var(--success);font-weight:700">✅ 機會</div><ul class="item-list" style="margin-top:4px">${d.opportunities.map(o=>`<li style="background:#f0fdf4">${o}</li>`).join('')}</ul>` : ''}
+        ${d.threats?.length ? `<div style="margin-top:8px;font-size:12px;color:var(--danger);font-weight:700">⚠️ 威脅</div><ul class="item-list" style="margin-top:4px">${d.threats.map(t=>`<li style="background:#fff5f5">${t}</li>`).join('')}</ul>` : ''}
+        <div style="margin-top:12px;font-size:12px;color:var(--text-muted);line-height:1.5;border-top:1px solid rgba(0,0,0,0.07);padding-top:8px">${h(d.summary)}</div>
+      </div>`;
+  }).join('');
+  document.getElementById('pestel-overall').textContent = h(p.overallAssessment);
+}
+
+// ── 3. Five Forces ──
+function renderFiveForces(f) {
+  if (!f) return;
+
+  const forces = [
+    { key: 'competitiveRivalry', name: '同業競爭強度', data: f.competitiveRivalry },
+    { key: 'threatOfNewEntrants', name: '新進者威脅', data: f.threatOfNewEntrants },
+    { key: 'bargainingPowerOfBuyers', name: '買方議價力', data: f.bargainingPowerOfBuyers },
+    { key: 'bargainingPowerOfSuppliers', name: '供應商議價力', data: f.bargainingPowerOfSuppliers },
+    { key: 'threatOfSubstitutes', name: '替代品威脅', data: f.threatOfSubstitutes },
+  ];
+
+  const scoreColors = s => s >= 7 ? 'var(--danger)' : s >= 4 ? 'var(--warning)' : 'var(--success)';
+  const scoreCls = s => s >= 7 ? 'force-score-7-10' : s >= 4 ? 'force-score-4-6' : 'force-score-1-3';
+
+  document.getElementById('force-bars').innerHTML = forces.map(fo => {
+    const score = fo.data?.score || 5;
+    return `
+      <div class="force-bar-container ${scoreCls(score)}">
+        <div class="force-bar-header">
+          <span class="force-name">${fo.name}</span>
+          <span class="force-score" style="color:${scoreColors(score)}">${score}/10 <span class="badge ${badgeClass(fo.data?.level)}">${badgeText(fo.data?.level)}</span></span>
+        </div>
+        <div class="force-bar"><div class="force-bar-fill" style="width:${score*10}%"></div></div>
+      </div>`;
+  }).join('');
+
+  const attract = f.industryAttractiveness;
+  document.getElementById('industry-attract').innerHTML = `<span class="badge ${badgeClass(attract)}" style="font-size:14px">${badgeText(attract)}</span>`;
+  document.getElementById('force-overall').textContent = h(f.overallAnalysis);
+
+  // Radar chart
+  const labels = forces.map(fo => fo.name);
+  const scores = forces.map(fo => fo.data?.score || 5);
+
+  if (radarChartInstance) radarChartInstance.destroy();
+  radarChartInstance = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [{
+        label: '威脅程度',
+        data: scores,
+        backgroundColor: 'rgba(0,119,182,0.18)',
+        borderColor: '#0077b6',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#0077b6',
+        pointRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0, max: 10, ticks: { stepSize: 2, font: { size: 11 } },
+          pointLabels: { font: { size: 11 } },
+        }
+      },
+      plugins: { legend: { display: false } },
+    }
+  });
+
+  // Detail cards
+  document.getElementById('force-details').innerHTML = forces.map(fo => {
+    const d = fo.data || {};
+    const extra = d.keyCompetitors ? `<div style="margin-top:8px"><strong>主要競爭者：</strong>${(d.keyCompetitors||[]).join('、')}</div>` :
+                  d.barriers ? `<div style="margin-top:8px"><strong>進入障礙：</strong>${(d.barriers||[]).join('、')}</div>` :
+                  d.substitutes ? `<div style="margin-top:8px"><strong>替代品：</strong>${(d.substitutes||[]).join('、')}</div>` : '';
+    return `
+      <div class="detail-item">
+        <div class="item-title">${fo.name}（${d.score}/10）</div>
+        <div class="item-desc">${h(d.summary)}${extra}</div>
+      </div>`;
+  }).join('');
+}
+
+// ── 4. SWOT ──
+function renderSwot(s) {
+  if (!s) return;
+  const quadrants = [
+    { key: 'strengths', cls: 'swot-S', icon: '💪', title: 'S — 優勢（Strengths）', data: s.strengths },
+    { key: 'weaknesses', cls: 'swot-W', icon: '⚠️', title: 'W — 劣勢（Weaknesses）', data: s.weaknesses },
+    { key: 'opportunities', cls: 'swot-O', icon: '🌟', title: 'O — 機會（Opportunities）', data: s.opportunities },
+    { key: 'threats', cls: 'swot-T', icon: '⚡', title: 'T — 威脅（Threats）', data: s.threats },
+  ];
+
+  document.getElementById('swot-grid').innerHTML = quadrants.map(q => `
+    <div class="swot-quadrant ${q.cls}">
+      <div class="swot-title">${q.icon} ${q.title}</div>
+      ${(q.data||[]).map(i => `
+        <div class="detail-item" style="background:rgba(255,255,255,0.6);border-color:rgba(0,0,0,0.1)">
+          <div class="item-title">${h(i.item)}</div>
+          <div class="item-desc">${h(i.detail)}</div>
+        </div>`).join('')}
+    </div>`).join('');
+
+  const strats = [
+    { key: 'soStrategies', cls: 'strategy-SO', title: 'SO 策略', sub: '利用優勢 × 把握機會', data: s.soStrategies },
+    { key: 'stStrategies', cls: 'strategy-ST', title: 'ST 策略', sub: '利用優勢 × 規避威脅', data: s.stStrategies },
+    { key: 'woStrategies', cls: 'strategy-WO', title: 'WO 策略', sub: '克服劣勢 × 把握機會', data: s.woStrategies },
+    { key: 'wtStrategies', cls: 'strategy-WT', title: 'WT 策略', sub: '減少劣勢 × 規避威脅', data: s.wtStrategies },
+  ];
+
+  document.getElementById('swot-strategies').innerHTML = strats.map(st => `
+    <div class="strategy-card ${st.cls}">
+      <div class="strategy-card-title">${st.title} — ${st.sub}</div>
+      ${(st.data||[]).map(d=>`<div style="margin-bottom:6px;font-size:13px">▸ ${d}</div>`).join('')}
+    </div>`).join('');
+}
+
+// ── 5. BMC ──
+function renderBmc(bmc) {
+  if (!bmc) return;
+  const cells = [
+    { cls: 'bmc-kp', title: '🤝 關鍵夥伴', key: 'keyPartnerships' },
+    { cls: 'bmc-ka', title: '⚙️ 關鍵活動', key: 'keyActivities' },
+    { cls: 'bmc-vp', title: '💎 價值主張', key: 'valuePropositions' },
+    { cls: 'bmc-cr', title: '❤️ 客戶關係', key: 'customerRelationships' },
+    { cls: 'bmc-cs', title: '👥 客戶群', key: 'customerSegments' },
+    { cls: 'bmc-kr', title: '🏗 關鍵資源', key: 'keyResources' },
+    { cls: 'bmc-cost', title: '💸 成本結構', key: 'costStructure' },
+    { cls: 'bmc-rev', title: '💰 收入來源', key: 'revenueStreams' },
+  ];
+
+  // Map to BMC grid areas
+  const areaMap = {
+    'bmc-kp': 'kp', 'bmc-ka': 'ka', 'bmc-vp': 'vp',
+    'bmc-cr': 'cr', 'bmc-cs': 'cs', 'bmc-kr': 'kr',
+    'bmc-cost': 'cost', 'bmc-rev': 'rev',
+  };
+
+  document.getElementById('bmc-grid').innerHTML = cells.map(cell => `
+    <div class="bmc-cell ${cell.cls}" style="grid-area:${areaMap[cell.cls]}">
+      <div class="bmc-title">${cell.title}</div>
+      <ul style="list-style:none;padding:0">
+        ${(bmc[cell.key]||[]).map(i=>`<li style="font-size:12px;margin-bottom:5px;padding-left:10px;border-left:2px solid rgba(0,0,0,0.15)">▸ ${i}</li>`).join('')}
+      </ul>
+    </div>`).join('');
+
+  // Add channels as overlay on vp (simplification: append to cs)
+  if (bmc.channels?.length) {
+    const grid = document.getElementById('bmc-grid');
+    grid.innerHTML += `
+      <div class="bmc-cell" style="grid-area:cr;margin-top:4px;background:#fce7f3;border-color:#f9a8d4">
+        <div class="bmc-title">📡 通路</div>
+        <ul style="list-style:none;padding:0">
+          ${(bmc.channels||[]).map(i=>`<li style="font-size:12px;margin-bottom:5px">▸ ${i}</li>`).join('')}
+        </ul>
+      </div>`;
+  }
+}
+
+// ── 6. Value Chain ──
+function renderValueChain(vc) {
+  if (!vc) return;
+  const primary = [
+    { key: 'inboundLogistics', name: '進料後勤', icon: '📥' },
+    { key: 'operations', name: '核心營運', icon: '⚙️' },
+    { key: 'outboundLogistics', name: '出料後勤', icon: '📤' },
+    { key: 'marketingAndSales', name: '行銷銷售', icon: '📣' },
+    { key: 'service', name: '售後服務', icon: '🛠' },
+  ];
+
+  document.getElementById('vc-primary').innerHTML = primary.map(p => {
+    const d = vc.primaryActivities?.[p.key] || {};
+    return `
+      <div class="vc-activity">
+        <div class="vc-activity-title">${p.icon} ${p.name}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${h(d.description)}</div>
+        ${(d.strengths||[]).map(s=>`<div style="font-size:11px;color:var(--success)">✓ ${s}</div>`).join('')}
+        ${(d.improvements||[]).map(i=>`<div style="font-size:11px;color:var(--warning)">△ ${i}</div>`).join('')}
+      </div>`;
+  }).join('');
+
+  const support = [
+    { key: 'firmInfrastructure', name: '企業基礎建設', icon: '🏢' },
+    { key: 'humanResourceManagement', name: '人力資源管理', icon: '👥' },
+    { key: 'technologyDevelopment', name: '技術發展', icon: '🔬' },
+    { key: 'procurement', name: '採購管理', icon: '🛒' },
+  ];
+
+  document.getElementById('vc-support').innerHTML = support.map(s => {
+    const d = vc.supportActivities?.[s.key] || {};
+    return `
+      <div class="vc-support-item">
+        <div class="vc-support-title">${s.icon} ${s.name}</div>
+        <div style="font-size:12px;margin-bottom:4px">${h(d.description)}</div>
+        <div style="font-size:12px;color:var(--text-muted)">${h(d.assessment)}</div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('vc-summary').textContent = h(vc.valueCreationSummary);
+}
+
+// ── 7. Positioning ──
+function renderPositioning(cp) {
+  if (!cp) return;
+  const pm = cp.porterMatrix || {};
+  const adv = pm.competitiveAdvantage;
+  const scope = pm.competitiveScope;
+
+  const cells = [
+    { name: '成本領導', sub: '廣泛市場', id: 'COST_BROAD', adv: 'COST', scope: 'BROAD', cls: 'pm-1' },
+    { name: '差異化', sub: '廣泛市場', id: 'DIFF_BROAD', adv: 'DIFFERENTIATION', scope: 'BROAD', cls: 'pm-2' },
+    { name: '集中成本', sub: '利基市場', id: 'COST_NARROW', adv: 'COST', scope: 'NARROW', cls: 'pm-3' },
+    { name: '集中差異化', sub: '利基市場', id: 'DIFF_NARROW', adv: 'DIFFERENTIATION', scope: 'NARROW', cls: 'pm-4' },
+  ];
+
+  document.getElementById('porter-matrix').innerHTML = cells.map(cell => {
+    const selected = (adv === cell.adv || adv?.includes(cell.adv.substring(0,4))) &&
+                     (scope === cell.scope || (cell.scope === 'BROAD' && !scope) );
+    return `
+      <div class="pm-cell ${cell.cls} ${selected ? 'selected' : ''}">
+        ${selected ? '★ ' : ''}<span class="pm-name">${cell.name}</span>
+        <span class="pm-sub">${cell.sub}</span>
+      </div>`;
+  }).join('');
+
+  document.getElementById('porter-explanation').textContent = h(pm.explanation);
+  listItems(cp.coreCompetencies, document.getElementById('core-competencies'));
+  listItems(cp.sustainableAdvantages, document.getElementById('sustainable-adv'));
+
+  const vrio = cp.vrioAnalysis || {};
+  const vrioItems = [
+    { key: 'valuable', label: 'V — 有價值 (Valuable)', color: '#dbeafe' },
+    { key: 'rare', label: 'R — 稀有 (Rare)', color: '#dcfce7' },
+    { key: 'inimitable', label: 'I — 難以模仿 (Inimitable)', color: '#fef9c3' },
+    { key: 'organized', label: 'O — 有效組織 (Organized)', color: '#fce7f3' },
+  ];
+  document.getElementById('vrio-grid').innerHTML = vrioItems.map(v => `
+    <div style="background:${v.color};border-radius:8px;padding:14px;border:1px solid rgba(0,0,0,0.08)">
+      <div style="font-weight:700;font-size:12px;margin-bottom:8px">${v.label}</div>
+      <ul class="item-list">
+        ${(vrio[v.key]||[]).map(i=>`<li style="background:rgba(255,255,255,0.6)">${i}</li>`).join('')}
+      </ul>
+    </div>`).join('');
+
+  document.getElementById('rec-strategy').innerHTML = `<strong>建議策略：</strong> ${h(cp.recommendedStrategy)}`;
+  document.getElementById('rec-rationale').textContent = h(cp.rationale);
+}
+
+// ── 8. Recommendations ──
+function renderRecommendations(r) {
+  if (!r) return;
+  document.getElementById('exec-summary').innerHTML = `<strong>📋 執行摘要</strong><br><br>${h(r.executiveSummary)}`;
+
+  actionCards(r.shortTerm, document.getElementById('actions-short'), 'action-card-short');
+  actionCards(r.mediumTerm, document.getElementById('actions-medium'), 'action-card-medium');
+  actionCards(r.longTerm, document.getElementById('actions-long'), 'action-card-long');
+
+  document.getElementById('risk-grid').innerHTML = (r.keyRisks||[]).map(risk => `
+    <div class="risk-card">
+      <div class="risk-title">
+        ⚠️ ${h(risk.risk)}
+        <div style="display:flex;gap:4px">
+          <span class="badge ${badgeClass(risk.probability)}" style="font-size:10px">${badgeText(risk.probability)}</span>
+          <span class="badge ${badgeClass(risk.impact)}" style="font-size:10px">影響${badgeText(risk.impact)}</span>
+        </div>
+      </div>
+      <div class="risk-mitigation">🛡 ${h(risk.mitigation)}</div>
+    </div>`).join('');
+
+  document.getElementById('kpi-grid').innerHTML = (r.successMetrics||[]).map(m =>
+    `<div class="metric-pill">📊 ${m}</div>`).join('');
+
+  listItems(r.investmentPriorities, document.getElementById('invest-list'));
+}
+
+// ── Enter key support ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('input-section') &&
+      !document.getElementById('input-section').classList.contains('hidden')) {
+    startAnalysis();
+  }
+});
+</script>
+</body>
+</html>
