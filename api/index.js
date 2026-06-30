@@ -1,9 +1,15 @@
 import express from 'express';
+import { fileURLToPath } from 'url';
+import path from 'path';
 import { handleEvents, printPrompts } from '../app/index.js';
 import config from '../config/index.js';
 import { validateLineSignature } from '../middleware/index.js';
 import storage from '../storage/index.js';
 import { fetchVersion, getVersion } from '../utils/index.js';
+import { analyzeCompany } from '../services/claude.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -13,12 +19,28 @@ app.use(express.json({
   },
 }));
 
+app.use('/strategy', express.static(path.join(__dirname, '../public/strategy')));
+
+app.post('/api/analyze', async (req, res) => {
+  const { company, apiKey } = req.body;
+  if (!company || !apiKey) {
+    return res.status(400).json({ error: '請提供公司名稱和 API Key' });
+  }
+  try {
+    const data = await analyzeCompany(company, apiKey);
+    res.json({ success: true, data });
+  } catch (err) {
+    const errMsg = err.response?.data?.error?.message || err.message;
+    res.status(500).json({ success: false, error: errMsg });
+  }
+});
+
 app.get('/', (req, res) => {
   if (config.APP_URL) {
     res.redirect(config.APP_URL);
     return;
   }
-  res.sendStatus(200);
+  res.redirect('/strategy');
 });
 
 app.get('/info', async (req, res) => {

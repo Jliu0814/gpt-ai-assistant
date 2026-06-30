@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芳茲生技 策略分析文件中心</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #2d5a8e;
+    --accent: #00b4d8;
+    --accent-dark: #0077b6;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --text-muted: #718096;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 60%, var(--accent-dark) 100%);
+    color: white;
+    padding: 48px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  header p {
+    font-size: 16px;
+    opacity: 0.88;
+    position: relative;
+  }
+  main {
+    max-width: 980px;
+    margin: -32px auto 60px;
+    padding: 0 20px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 5px solid var(--accent);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 14px 38px rgba(0,0,0,0.16); }
+  .card .icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .card h2 { font-size: 19px; color: var(--primary); font-weight: 700; }
+  .card p { font-size: 14px; color: var(--text-muted); flex: 1; }
+  .card .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 12px; padding: 3px 10px; border-radius: 20px;
+    background: #eef5fb; color: var(--accent-dark); border: 1px solid #d6ecf7;
+  }
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    text-decoration: none; flex: 1;
+    background: var(--primary); color: white;
+    transition: background .15s ease;
+  }
+  .btn:hover { background: var(--primary-light); }
+  .btn.secondary { background: #eef2f6; color: var(--primary); }
+  .btn.secondary:hover { background: #dde6ee; }
+  footer {
+    text-align: center; color: var(--text-muted); font-size: 13px;
+    padding: 0 20px 40px;
+  }
+  .meta-bar {
+    max-width: 980px; margin: 0 auto 24px; padding: 0 20px;
+    display: flex; justify-content: flex-end;
+  }
+  .meta-bar span {
+    font-size: 13px; color: var(--text-muted); background: var(--card);
+    border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px;
+    box-shadow: var(--shadow);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>芳茲生技 策略分析文件中心</h1>
+  <p>Fangz Biotech &middot; Strategic Analysis Document Hub</p>
+</header>
+
+<main>
+  <div class="meta-bar"><span>更新日期：2026/06/30</span></div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="icon">📋</div>
+      <h2>完整策略分析報告</h2>
+      <p>涵蓋公司概況、PESTEL、五力分析、SWOT、BMC、價值鏈、競爭定位與策略建議，共 8 大分析模組的互動式網頁報告。</p>
+      <div class="tags">
+        <span class="tag">PESTEL</span>
+        <span class="tag">五力分析</span>
+        <span class="tag">SWOT</span>
+        <span class="tag">BMC</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="./fangz-report.html" target="_blank">開啟報告</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="icon">🖥️</div>
+      <h2>策略分析簡報</h2>
+      <p>13 頁 16:9 簡報格式，彙整報告核心內容，適合會議呈現與口頭報告。提供網頁版與 PDF 下載版。</p>
+      <div class="tags">
+        <span class="tag">13 頁</span>
+        <span class="tag">16:9</span>
+        <span class="tag">PDF</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="./fangz-slides.html" target="_blank">線上瀏覽</a>
+        <a class="btn secondary" href="./fangz-%E7%AD%96%E7%95%A5%E5%88%86%E6%9E%90%E7%B0%A1%E5%A0%B1.pdf" target="_blank">下載 PDF</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h2>競爭者分析</h2>
+      <p>以策略群組圖（Strategic Group Map）與 RS-MC 模型分析芳茲與市場競爭者的定位，並提出六大策略意涵。</p>
+      <div class="tags">
+        <span class="tag">策略群組圖</span>
+        <span class="tag">RS-MC 模型</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="./competitive-analysis.html" target="_blank">開啟分析</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="icon">🧰</div>
+      <h2>互動式策略分析工具</h2>
+      <p>輸入任意公司資訊，由 AI 自動產出 PESTEL、五力、SWOT 等策略分析框架的通用平台。</p>
+      <div class="tags">
+        <span class="tag">AI 生成</span>
+        <span class="tag">通用工具</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="./index.html" target="_blank">前往工具</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  芳茲生技策略分析文件中心 &middot; 內部使用
+</footer>
+
+</body>
+</html>
